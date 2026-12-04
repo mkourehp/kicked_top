@@ -1,0 +1,423 @@
+\documentclass[aps,pra,twocolumn,nofootinbib]{revtex4-2}
+
+\usepackage{amsmath,amssymb}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{cleveref}
+
+% \PH{...}: text still to be written or checked (red).
+\newcommand{\PH}[1]{\textcolor{red}{[\textsf{#1}]}}
+% Figure, or a framed placeholder if the file does not exist yet.
+\newcommand{\figorph}[2][\columnwidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}%
+  {\fbox{\parbox[c][0.5#1][c]{0.95#1}{\centering\PH{figure #2}}}}}
+
+% Numbers from the simulation data, written by figures/plot_first_draft.py
+% (make doc first_draft compute). A missing number is shown as a red placeholder.
+\InputIfFileExists{figures/numbers.tex}{}{}
+\newcommand{\num}[1]{\ifcsname Num#1\endcsname\csname Num#1\endcsname\else\PH{#1}\fi}
+
+% Subscripts for the three models.
+\newcommand{\cl}{{\rm cl}}
+\newcommand{\qm}{{\rm qm}}
+\newcommand{\qb}{{\rm qubit}}
+
+\begin{document}
+
+\title{Butterfly echo in the kicked top: a stable-island state and a chaotic-sea state\\ \PH{working title}}
+\author{\PH{authors}}
+\date{\today}
+\maketitle
+
+%=====================================================================
+\section{Models}\label{sec:models}
+%=====================================================================
+
+We use three versions of the kicked top: a classical spin, a quantum spin $j$, and a chain of $n_q$ qubits. Variables
+of the three models carry the subscripts cl, qm and qubit. Time $t$ is measured in kicks, $t=0,1,2,\dots$, and
+$\hbar=1$. In all three models the Hamiltonian has the same two terms: a torsion $\propto (S^z)^2$ that acts all the
+time, and a rotation about $x$ that acts as a short kick at every integer time.
+
+\subsection{Classical top}\label{sec:cl}
+
+The classical top is a unit vector
+\begin{equation}\label{eq:Scl}
+  \bm S_\cl = (S^x_\cl, S^y_\cl, S^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
+\end{equation}
+with polar angle $\theta$ and azimuth $\phi$. Its Hamiltonian is
+\begin{equation}\label{eq:Hcl}
+  H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n),
+\end{equation}
+where $k$ is the torsion strength and $h$ the kick angle. One period, from just before a kick to just before the next
+one (\texttt{src/classical/map\_mod.f90}), is
+\begin{enumerate}
+  \item kick: rotate $\bm S_\cl$ about the $x$ axis by the angle $h$;
+  \item torsion: rotate the result about the $z$ axis by the angle $k\,S^z_\cl$, where $S^z_\cl$ is the value
+        after the kick.
+\end{enumerate}
+We plot phase space in the coordinates $(\phi, S^z_\cl)$, which cover the sphere with equal areas.
+
+The Lyapunov exponent $\Lambda$ of a starting point is the growth rate of a small deviation $\delta\bm S_\cl$,
+\begin{equation}\label{eq:lyap}
+  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|},
+\end{equation}
+over $N_\Lambda$ kicks (\texttt{src/classical/lyapunov\_mod.f90}). $\Lambda\approx0$ in a stable island and $\Lambda>0$
+in the chaotic sea.
+
+\subsection{Quantum top}\label{sec:qm}
+
+The quantum top is a spin $j$ with spin operators $S^x_\qm, S^y_\qm, S^z_\qm$. Its Hamiltonian is
+\begin{equation}\label{eq:Hqm}
+  H_\qm(t) = \frac{k}{2j}\,(S^z_\qm)^2 + h\,S^x_\qm\sum_{n}\delta(t-n).
+\end{equation}
+One period is (\texttt{src/quantum/floquet\_mod.f90})
+\begin{equation}\label{eq:Uqm}
+  U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{k}{2j}:
+\end{equation}
+first the kick, then the torsion, as in the classical map. The state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$.
+
+$H_\qm$ is $j$ times $H_\cl$ with $\bm S_\cl$ replaced by $\bm S_\qm/j$. The vector $\bm S_\qm/j$ has length close to
+one, and its quantum uncertainty is about $1/\sqrt j$. So $1/j$ plays the role of $\hbar$, and the quantum top follows
+the classical one when $j$ is large.
+
+The quantum state that is closest to a classical point $(\theta,\phi)$ is the spin coherent state
+\begin{equation}\label{eq:coh}
+  |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle ,
+\end{equation}
+the state $S^z_\qm=j$ rotated to the direction $(\theta,\phi)$.
+
+\subsection{Qubit chain}\label{sec:qubit}
+
+The qubit chain has $n_q$ qubits with Pauli matrices $\sigma^x_i,\sigma^y_i,\sigma^z_i$, $i=1,\dots,n_q$. Its
+Hamiltonian is
+\begin{equation}\label{eq:Hqb}
+  H_\qb(t) = \varepsilon\sum_{i,l=1}^{n_q}J_{il}\,\sigma^z_i\sigma^z_l + \frac h2\sum_{i=1}^{n_q}\sigma^x_i\sum_n\delta(t-n),
+\end{equation}
+an Ising coupling $J_{il}$ between all pairs of qubits ($i=l$ included) and a kick that rotates every qubit about $x$.
+With the total spin
+\begin{equation}\label{eq:Sqb}
+  S^a_\qb = \frac12\sum_{i=1}^{n_q}\sigma^a_i,\qquad a\in\{x,y,z\},
+\end{equation}
+and the equal coupling $J_{il}=1/4$ this becomes
+\begin{equation}\label{eq:Hqb2}
+  H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n).
+\end{equation}
+One period is (\texttt{src/chain/chain\_floquet\_mod.f90})
+\begin{equation}\label{eq:Uqb}
+  \begin{gathered}
+  U_\qb = U_H(\varepsilon)\,U_K(h),\\
+  U_H(\varepsilon) = e^{-i\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l},\qquad
+  U_K(h) = \prod_{i=1}^{n_q}e^{-i\frac h2\sigma^x_i}.
+  \end{gathered}
+\end{equation}
+
+\subsection{Comparison}\label{sec:compare}
+
+\begin{table*}
+\caption{The three models. $k$: torsion strength, $h$: kick angle, $j$: spin, $n_q$: number of qubits,
+$J_{il}$: Ising coupling, $\varepsilon$: torsion per period in the quantum models.}
+\label{tab:models}
+\begin{ruledtabular}
+\begin{tabular}{llll}
+ & classical top & quantum top & qubit chain \\
+\hline
+variables & unit vector $\bm S_\cl$ & spin $\bm S_\qm$, spin $j$ & Pauli matrices $\sigma^a_i$, $\bm S_\qb=\frac12\sum_i\bm\sigma_i$ \\
+torsion term & $\frac k2(S^z_\cl)^2$ & $\varepsilon(S^z_\qm)^2$, $\varepsilon=k/(2j)$ &
+  $\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=\varepsilon(S^z_\qb)^2$, $\varepsilon=k/n_q$, $J_{il}=1/4$ \\
+kick term & $hS^x_\cl\sum_n\delta(t-n)$ & $hS^x_\qm\sum_n\delta(t-n)$ & $\frac h2\sum_i\sigma^x_i\sum_n\delta(t-n)=hS^x_\qb\sum_n\delta(t-n)$ \\
+state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
+code & \texttt{src/classical/map\_mod.f90} & \texttt{src/quantum/floquet\_mod.f90} & \texttt{src/chain/chain\_floquet\_mod.f90} \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\Cref{tab:models} lists the three Hamiltonians side by side. They have the same form:
+\begin{itemize}
+  \item $H_\qb=H_\qm$ when $n_q=2j$, i.e.\ $j=n_q/2$ and $\varepsilon=k/n_q$. The chain has $2^{n_q}$ states, but
+        $H_\qb$ only depends on $\bm S_\qb$, so a state that is symmetric under exchange of qubits stays symmetric.
+        These symmetric states form a spin $j=n_q/2$, and on them $U_\qb=U_\qm$. The coherent state
+        $|\theta,\phi\rangle$ is the product state with every qubit pointing along $(\theta,\phi)$.
+  \item $H_\qm=j\,H_\cl$ with $\bm S_\cl\to\bm S_\qm/j$; the classical top is the limit $j\to\infty$.
+\end{itemize}
+The kick convention is the same in all three: a rotation by $h$ about $x$, followed by the torsion.
+
+\paragraph{Time reversal of the qubit chain.}
+The eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are integers or integers plus $1/4$ (for odd
+$n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a global phase. The backward step
+\begin{equation}\label{eq:Ur}
+  U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
+\end{equation}
+undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
+($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
+
+%=====================================================================
+\section{Methods}\label{sec:methods}
+%=====================================================================
+
+\subsection{Quantities}\label{sec:quantities}
+
+\paragraph{Fidelity.} The probability to find the initial state again,
+\begin{equation}\label{eq:F}
+  F(t) = |\langle\psi(0)|\psi(t)\rangle|^2 .
+\end{equation}
+For a state spread evenly over the $2j+1$ states of the spin, $F\approx1/(2j+1)$.
+
+\paragraph{Husimi distribution.} The probability of the state to point in the direction $(\theta,\phi)$,
+\begin{equation}\label{eq:Q}
+  Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2,\qquad \frac{2j+1}{4\pi}\int Q\,d\Omega = 1,
+\end{equation}
+with $d\Omega=d\phi\,dS^z_\cl$ the area element of the sphere. For the qubit chain, $Q$ is computed from the symmetric part
+of the state (\texttt{src/quantum/husimi\_mod.f90}).
+
+\paragraph{Participation ratio.} The number of cells of area $4\pi/(2j+1)$ that $Q$ covers,
+\begin{equation}\label{eq:P}
+  P = \frac{(2j+1)\left(\int Q\,d\Omega\right)^2}{4\pi\int Q^2\,d\Omega}.
+\end{equation}
+$P\approx2$ for a coherent state, $P\approx j+1$ for a random state, and $P=2j+1$ for a uniform $Q$.
+
+\paragraph{Ehrenfest time.} In the chaotic sea a coherent state of width $1/\sqrt j$ is stretched by $e^{\Lambda t}$.
+It covers the sphere after
+\begin{equation}\label{eq:tE}
+  t_E = \frac{\ln j}{2\Lambda}
+\end{equation}
+kicks. After $t_E$ the state no longer follows a classical trajectory.
+
+\subsection{Selection of the two initial states}\label{sec:scan}
+
+We scan the coherent states $|\theta_0,\phi_0\rangle$ on a grid of $\num{NthetaScan}\times\num{NphiScan}$
+($\num{Ngrid}$) points that are equally spaced in $\phi_0$ and in $\cos\theta_0$, so that each point represents the same
+area of the sphere. For each point (program \texttt{kicked\_top\_scan}):
+\begin{enumerate}
+  \item compute the classical $\Lambda$, \cref{eq:lyap}, with $N_\Lambda=\num{Nlyap}$;
+  \item evolve $|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks and record $F(t)$ and $P(t)$;
+  \item average them over two time windows: early, $t_{\rm scan}/2<t\le3t_{\rm scan}/4$, giving $P_{\rm early}$;
+        and late, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$ and $P_{\rm late}$.
+\end{enumerate}
+We then select:
+\begin{itemize}
+  \item the island state: the point with the smallest $P_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
+  \item the sea state: the point with the largest $P_{\rm late}$ among those with $\Lambda>\num{LamChaotic}$ and
+        $|P_{\rm late}/P_{\rm early}-1|<\num{SatTol}$.
+\end{itemize}
+The last condition requires that the spread of the sea state has stopped growing. A state that is stuck near an
+island edge spreads slowly and fails it. $t_{\rm scan}$ is much longer than $t_E$ of the sea state.
+
+\subsection{Butterfly echo}\label{sec:echo}
+
+Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
+with \texttt{src/combined/chain\_run\_mod.f90}:
+\begin{enumerate}
+  \item forward: $t_r$ steps $U_\qb$;
+  \item at $t=t_r$: rotate qubit $i_{\rm flip}$ about the axis $a\in\{x,y,z\}$ by the angle $\vartheta$,
+        \begin{equation}\label{eq:R}
+          R = e^{-i\vartheta\sigma^a_{i_{\rm flip}}/2};
+        \end{equation}
+  \item backward: $t_r$ steps $U_r$.
+\end{enumerate}
+Without the rotation the state returns exactly, $F(2t_r)=1$. With it, \cref{eq:Ur} gives
+\begin{equation}\label{eq:Fecho}
+  F(2t_r) = |\langle\psi(t_r)|R|\psi(t_r)\rangle|^2
+  = \cos^2\frac\vartheta2 + \sin^2\frac\vartheta2\,\langle\sigma^a_{i_{\rm flip}}\rangle^2 ,
+\end{equation}
+with $\langle\sigma^a_{i_{\rm flip}}\rangle$ the spin of the rotated qubit along $a$ at $t_r$. So for $\vartheta=\pi$ the
+echo is large if the qubit still points along $\pm a$ at $t_r$, and small if it does not.
+
+The rotation acts on one qubit only, so the state is no longer symmetric under exchange of qubits. We record the
+weight of its symmetric part,
+\begin{equation}\label{eq:wS}
+  w_S = \sum_{m=-j}^{j}|\langle j,m|\psi\rangle|^2 ,
+\end{equation}
+with $|j,m\rangle$ the symmetric states with $S^z_\qb=m$. $w_S=1$ before the rotation and $w_S<1$ after it. $w_S$ equals
+the norm of $Q$, $\frac{2j+1}{4\pi}\int Q\,d\Omega$ (\texttt{husimi\_norm} in the code). The backward steps do not
+change $w_S$. Its value after the rotation is
+\begin{equation}\label{eq:wSpred}
+  w_S = \cos^2\frac\vartheta2 + \sin^2\frac\vartheta2\,\frac{\langle (S^a_\qb)^2\rangle}{j^2},
+\end{equation}
+with $\langle (S^a_\qb)^2\rangle$ taken at $t_r$.
+
+We record $F(t)$ for $0\le t\le2t_r$ and $Q$ at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$. We also run each echo without the
+rotation, and scan $\vartheta$ and $a$ at fixed $t_r$, and $t_r$ at fixed $\vartheta$ and $a$.
+
+\subsection{Parameters}\label{sec:params}
+
+$h=\num{Hval}$, $k=\num{Kval}$, $n_q=\num{NqVal}$ ($j=\num{Jval}$, $\varepsilon=k/n_q=\num{EpsVal}$), $t_r=\num{Tr}$,
+$i_{\rm flip}=\num{Iflip}$, $a=\num{FlipAxis}$, $\vartheta=\pi$. At $h=\pi/2$ and $k=2.4$ no coherent state stays in an
+island at this $j$ (the best one reaches $F_{\rm late}\approx0.38$). At $h=\num{Hval}$ the islands are large enough to
+hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+
+\subsection{Selected initial states}\label{sec:res-scan}
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/scan.pdf}
+  \caption{Scan of $\num{Ngrid}$ initial coherent states $|\theta_0,\phi_0\rangle$ for $h=\num{Hval}$, $k=\num{Kval}$,
+  $j=\num{Jval}$ ($\varepsilon=\num{EpsVal}$). Each point is plotted at its initial position: azimuth $\phi_0$ (rad,
+  horizontal) and $\cos\theta_0$ (vertical). (a)~Classical Lyapunov exponent $\Lambda$ (per kick) from $N_\Lambda=\num{Nlyap}$
+  kicks. (b)~Fidelity $F$ of the quantum top, averaged over $3t_{\rm scan}/4<t\le t_{\rm scan}$ with
+  $t_{\rm scan}=\num{Tscan}$ kicks. (c)~Participation ratio $P$ averaged over the same window, divided by its maximum
+  $2j+1$. (d)~$P$ averaged over the late window divided by $P$ averaged over $t_{\rm scan}/2<t\le3t_{\rm scan}/4$;
+  close to one means that the spread has stopped growing. Blue star: island state; red star: sea state.}
+  \label{fig:scan}
+\end{figure*}
+
+\Cref{fig:scan} shows the scan. In the chaotic sea ($\Lambda>0$, \cref{fig:scan}a) $P_{\rm late}$ is large and
+$F_{\rm late}$ is small. $F_{\rm late}$ is close to one only near the centers of stable islands, where a coherent
+state stays where it started.
+
+The selected states are listed in \cref{tab:states}. The island state keeps $F_{\rm late}=\num{IslandFlate}$ and stays
+compact, $P_{\rm late}=\num{IslandPRlate}$, close to the coherent-state value $\num{PRcoherent}$. The sea state has
+$F_{\rm late}=\num{SeaFlate}$, close to $1/(2j+1)=\num{Frandom}$, and $P_{\rm late}=\num{SeaPRlate}$, close to the
+random-state value $j+1=\num{PRrandom}$. Its spread has stopped growing, $P_{\rm late}/P_{\rm early}=\num{SeaPRratio}$.
+Its Ehrenfest time is $t_E=\num{SeaTehrenfest}$ kicks, so $t_{\rm scan}=\num{SeaTscanOverTe}\,t_E$.
+
+\begin{table}
+\caption{The two selected initial states ($h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$, $t_{\rm scan}=\num{Tscan}$).}
+\label{tab:states}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+ & island & sea \\
+\hline
+$(\theta_0,\phi_0)$ & $(\num{IslandThetaZero},\num{IslandPhiZero})$ & $(\num{SeaThetaZero},\num{SeaPhiZero})$ \\
+$\Lambda$ & $\num{IslandLambda}$ & $\num{SeaLambda}$ \\
+$F_{\rm late}$ & $\num{IslandFlate}$ & $\num{SeaFlate}$ \\
+$P_{\rm late}$ & $\num{IslandPRlate}$ & $\num{SeaPRlate}$ \\
+$P_{\rm late}/P_{\rm early}$ & $\num{IslandPRratio}$ & $\num{SeaPRratio}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure}
+  \centering
+  \figorph{figures/section.pdf}
+  \caption{Classical phase portrait for $h=\num{Hval}$, $k=\num{Kval}$: azimuth $\phi$ (rad) and $S^z_\cl=\cos\theta$.
+  Black dots: $\num{NkicksSection}$ kicks of each of $\num{NthetaSection}\times\num{NphiSection}$ starting points.
+  Stars: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$ (blue) and sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$ (red); dots of the same color: their classical orbits.}
+  \label{fig:section}
+\end{figure}
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/scan_series.pdf}
+  \caption{Quantum top, $\psi(t)=U_\qm^t|\theta_0,\phi_0\rangle$, for $h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$.
+  Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~Fidelity $F(t)$; dotted line: $1/(2j+1)$. (b)~Participation ratio $P(t)$;
+  dotted line: $j+1$. Gray bands: early and late averaging windows. Dashed red line: $t_E=\num{SeaTehrenfest}$ kicks of
+  the sea state. Time $t$ in kicks.}
+  \label{fig:scan-series}
+\end{figure*}
+
+In the classical phase portrait (\cref{fig:section}) the island state lies inside a small island. The sea state lies in the chaotic sea, and its orbit fills the sea.
+\Cref{fig:scan-series} shows the quantum time series. For the island state $F$ stays near $0.9$ and $P$ near $2$ for all
+$300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few kicks, and $P$ rises to a plateau near
+$j+1$ and stays there.
+
+\subsection{Butterfly echo}\label{sec:res-echo}
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/echo_fidelity.pdf}
+  \caption{Butterfly echo on the qubit chain, $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$
+  ($k=\num{Kval}$), $J_{il}=1/4$: fidelity $F(t)$ versus time $t$ (kicks). $t_r=\num{Tr}$ forward steps (until the
+  dotted vertical line), rotation of qubit $i_{\rm flip}=\num{Iflip}$ about $a=\num{FlipAxis}$ by $\vartheta=\pi$, then
+  $t_r$ backward steps. Circles: with the rotation; dashed: without it. Blue: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$.
+  Horizontal dotted line: $1/(2j+1)$. (a)~Linear, (b)~logarithmic scale.}
+  \label{fig:echo}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \figorph[\textwidth]{figures/echo_husimi.pdf}
+  \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$
+  ($t_r=\num{Tr}$ kicks) for the echo of \cref{fig:echo}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$,
+  qubit $i_{\rm flip}=\num{Iflip}$ rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. White cross: starting point. Horizontal axis: $\phi$ (rad); vertical axis:
+  $\cos\theta$; color: $Q$, same scale in each row. After the rotation the symmetric part has weight $w_S<1$, so $Q$ is
+  fainter.}
+  \label{fig:husimi}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \figorph[\textwidth]{figures/echo_husimi_log.pdf}
+  \caption{Same as \cref{fig:husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in each row
+  (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
+  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit $i_{\rm flip}=\num{Iflip}$
+  rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. White cross: starting point. Horizontal axis: $\phi$ (rad); vertical axis:
+  $\cos\theta$.}
+  \label{fig:husimi-log}
+\end{figure*}
+
+\begin{table}
+\caption{Butterfly echo on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$, qubit $\num{Iflip}$ rotated about
+$a=\num{FlipAxis}$ by $\vartheta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
+\label{tab:echo}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+ & island & sea \\
+\hline
+$F(t_r)$ & $\num{IslandFtr}$ & $\num{SeaFtr}$ \\
+$F(2t_r)$ & $\num{IslandFecho}$ & $\num{SeaFecho}$ \\
+$F(2t_r)$, prediction & $\num{IslandFechoPred}$ & $\num{SeaFechoPred}$ \\
+$|1-F(2t_r)|$ without rotation & $\num{IslandFechoNoFlipDev}$ & $\num{SeaFechoNoFlipDev}$ \\
+$w_S(2t_r)$ & $\num{IslandSymWeight}$ & $\num{SeaSymWeight}$ \\
+$w_S(2t_r)$, prediction & $\num{IslandSymWeightPred}$ & $\num{SeaSymWeightPred}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\Cref{fig:echo} and \cref{tab:echo} compare the two echoes. Without the rotation both states return, $F(2t_r)=1$ up to
+$10^{-11}$. With the rotation:
+\begin{itemize}
+  \item the island state keeps $F\approx0.9$ up to $t_r$, drops to about $0.25$ right after the rotation, and stays there
+        until $2t_r$: $F(2t_r)=\num{IslandFecho}$;
+  \item the sea state has $F$ near $1/(2j+1)$ already at $t_r$ and does not come back: $F(2t_r)=\num{SeaFecho}$.
+\end{itemize}
+Both values agree with \cref{eq:Fecho}. The island echo is not close to one, because for $\vartheta=\pi$ it is
+$\langle\sigma^y_1\rangle^2$ at $t_r$, which depends on where the island state points at that time.
+
+The Husimi snapshots (\cref{fig:husimi}) show the same contrast. The island state stays a compact spot during the forward
+steps, and after the backward steps it is back at its starting point, but fainter. The sea state is spread over the
+sphere at $t_r/2$ and $t_r$, and the backward steps do not bring it back. After the rotation $w_S=\num{IslandSymWeight}$
+(island) and $\num{SeaSymWeight}$ (sea): most of the state has left the symmetric states, which have no classical
+counterpart in the kicked top. Both values agree with \cref{eq:wSpred}.
+
+\Cref{fig:husimi-log} shows the same snapshots on a logarithmic color scale. For the island state the largest $Q$ stays
+at the starting point at all five times, and over most of the sphere $Q$ is two to three decades smaller. For the sea
+state $Q$ is within two decades of its largest value on 80--90\% of the sphere at all $t>0$. The dark points are
+zeros of $Q$.
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/echo_scans.pdf}
+  \caption{Echo $F(2t_r)$ on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, rotated qubit
+  $i_{\rm flip}=\num{Iflip}$). Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$;
+  red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~$F(2t_r)$ versus rotation angle $\vartheta$ (rad) for the
+  axes $a=x$ (circles), $y$ (squares), $z$ (triangles) at $t_r=\num{Tr}$ kicks; lines: \cref{eq:Fecho}. (b)~$F(2t_r)$
+  (circles, solid) and $w_S(2t_r)$ (squares, dashed) versus $t_r$ (kicks) for $\vartheta=\pi$, $a=\num{FlipAxis}$;
+  logarithmic vertical axis.}
+  \label{fig:echo-scans}
+\end{figure*}
+
+\Cref{fig:echo-scans} shows how the echo depends on the rotation and on $t_r$:
+\begin{itemize}
+  \item $F(2t_r)$ decreases from one at $\vartheta=0$ to its smallest value at $\vartheta=\pi$, as in \cref{eq:Fecho}.
+        At $\vartheta=\pi$ the island state gives $0.16$, $0.26$ and $0.51$ for $a=x$, $y$, $z$. The sea state gives
+        $3\times10^{-3}$ and $2\times10^{-4}$ for $a=y$ and $z$, but $0.24$ for $a=x$, where qubit 1 happens to point
+        mostly along $x$ at $t_r=\num{Tr}$.
+  \item For $a=y$, the island echo is between $0.21$ and $0.27$ for all $t_r$ from $5$ to $40$. The sea echo is $0.11$
+        at $t_r=5$, which is shorter than $t_E$, and between $2\times10^{-3}$ and $2\times10^{-2}$ for $t_r\ge10$.
+  \item $w_S(2t_r)$ is between $0.25$ and $0.47$ for both states and all $t_r$.
+\end{itemize}
+
+\end{document}
