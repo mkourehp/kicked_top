@@ -98,7 +98,7 @@ def scan_maps():
     n_phi = len(np.unique(np.round(d[:, 2], 12)))
     grid = lambda c: d[:, c].reshape(-1, n_phi)
     phi, z = grid(2), grid(3)
-    panels = [(grid(4), r"(a) $\Lambda$", "magma", None),
+    panels = [(grid(4), r"(a) $\Lambda$", "Greys", None),
               (grid(7), r"(b) $\overline{F}_{\rm late}$", "viridis", (0, 1)),
               (grid(9) / (2 * J + 1), r"(c) $\overline{P}_{\rm late}/(2j+1)$", "viridis", (0, 0.6)),
               (grid(9) / grid(8), r"(d) $\overline{P}_{\rm late}/\overline{P}_{\rm early}$", "coolwarm", (0.8, 1.2))]
@@ -111,7 +111,7 @@ def scan_maps():
         mark(ax)
         ax.set_title(title)
         ax.label_outer()
-    axes[0, 0].legend(loc="lower left", fontsize=8, framealpha=0.9)
+    axes[0, 0].legend(loc="upper left", fontsize=8, framealpha=0.9)
     fig.savefig(FIG_DIR / "scan.pdf", dpi=200)
 
 
