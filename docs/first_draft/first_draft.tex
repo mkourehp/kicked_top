@@ -345,6 +345,19 @@ $j+1$ and stays there.
   \label{fig:husimi}
 \end{figure*}
 
+\begin{figure*}
+  \centering
+  \figorph[\textwidth]{figures/echo_husimi_log.pdf}
+  \caption{Same as \cref{fig:husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in each row
+  (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
+  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit $i_{\rm flip}=\num{Iflip}$
+  rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. White cross: starting point. Horizontal axis: $\phi$ (rad); vertical axis:
+  $\cos\theta$.}
+  \label{fig:husimi-log}
+\end{figure*}
+
 \begin{table}
 \caption{Butterfly echo on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$, qubit $\num{Iflip}$ rotated about
 $a=\num{FlipAxis}$ by $\vartheta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
@@ -378,6 +391,11 @@ steps, and after the backward steps it is back at its starting point, but fainte
 sphere at $t_r/2$ and $t_r$, and the backward steps do not bring it back. After the rotation $w_S=\num{IslandSymWeight}$
 (island) and $\num{SeaSymWeight}$ (sea): most of the state has left the symmetric states, which have no classical
 counterpart in the kicked top. Both values agree with \cref{eq:wSpred}.
+
+\Cref{fig:husimi-log} shows the same snapshots on a logarithmic color scale. For the island state the largest $Q$ stays
+at the starting point at all five times, and over most of the sphere $Q$ is two to three decades smaller. For the sea
+state $Q$ is within two decades of its largest value on 80--90\% of the sphere at all $t>0$. The dark points are
+zeros of $Q$.
 
 \begin{figure*}
   \centering

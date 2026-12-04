@@ -1,7 +1,7 @@
 """Figures and numbers of docs/first_draft/first_draft.tex from the data written by
 `make doc first_draft compute` (kicked_top_scan with configs_scan/scan.nml):
 initial-condition scan, phase portrait with the two selected states, spin-j scan series,
-chain echo fidelity, Husimi snapshots, flip-angle/axis and t_r scans.
+chain echo fidelity, Husimi snapshots (linear and log color), flip-angle/axis and t_r scans.
 Writes figures/*.pdf and figures/numbers.tex (one \\newcommand per number quoted in the draft)."""
 
 import re
@@ -180,8 +180,12 @@ def echo_fidelity():
     fig.savefig(FIG_DIR / "echo_fidelity.pdf", dpi=200)
 
 
-def echo_husimi():
-    """Fig. [fig:husimi]: Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r."""
+LOG_DECADES = 6
+
+
+def echo_husimi(log=False):
+    """Fig. [fig:husimi] (linear color) or [fig:husimi-log] (log color, LOG_DECADES decades below each row's maximum):
+    Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r."""
     blocks, titles = [], None
     for run, _, _ in STATES:
         d = load(f"{run}/chain/husimi.dat")
@@ -194,14 +198,16 @@ def echo_husimi():
         for c, b in enumerate(row):
             ax = axes[r, c]
             n_phi = len(np.unique(np.round(b[:, 1], 12)))
+            norm = (matplotlib.colors.LogNorm(vmin=vmax * 10.0**-LOG_DECADES, vmax=vmax, clip=True) if log
+                    else matplotlib.colors.Normalize(vmin=0, vmax=vmax))
             im = ax.pcolormesh(b[:, 1].reshape(-1, n_phi), b[:, 2].reshape(-1, n_phi), b[:, 5].reshape(-1, n_phi),
-                               shading="nearest", cmap="viridis", vmin=0, vmax=vmax, rasterized=True)
+                               shading="nearest", cmap="viridis", norm=norm, rasterized=True)
             phase_axes(ax)
             ax.plot(SEL[STATES[r][0]][2], SEL[STATES[r][0]][3], "+", color="w", ms=9, mew=1.2)
             ax.set_title(f"{STATES[r][1]}, {titles[c]}", fontsize=9)
             ax.label_outer()
         fig.colorbar(im, ax=axes[r, :].tolist(), pad=0.01, label="$Q$")
-    fig.savefig(FIG_DIR / "echo_husimi.pdf", dpi=150)
+    fig.savefig(FIG_DIR / ("echo_husimi_log.pdf" if log else "echo_husimi.pdf"), dpi=150)
 
 
 def echo_scans():
@@ -289,5 +295,6 @@ if __name__ == "__main__":
     scan_series()
     echo_fidelity()
     echo_husimi()
+    echo_husimi(log=True)
     echo_scans()
     numbers()
