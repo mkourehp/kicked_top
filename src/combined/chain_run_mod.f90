@@ -7,6 +7,7 @@
 ! Writes the files of combined_io_mod in dir.
 module chain_run_mod
   use kinds_mod, only: wp
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
   use io_utils_mod, only: make_dir
   use husimi_mod, only: husimi, husimi_norm, participation_ratio
   use combined_config_mod, only: rconfig_t
@@ -33,7 +34,7 @@ contains
     real(wp), intent(in), optional :: mu(:)   ! kick imperfections of the qubits
     complex(wp), allocatable :: psi0(:), psi(:)
     real(wp), allocatable :: obs(:,:), q(:,:)
-    real(wp) :: sig(3, cfg%n_q), j, sym_dev, sym_end, c2, s2, sig_a
+    real(wp) :: sig(3, cfg%n_q), j, sym_dev, sym_end, c2, s2, sig_a, pred(2)
     integer :: steps(5), t, l, a
 
     j = 0.5_wp*cfg%n_q
@@ -74,6 +75,9 @@ contains
       s2 = 0.0_wp
     end if
     sig_a = obs(9 + (a - 1)*cfg%n_q + cfg%i_flip, cfg%t_r)
+    ! The predictions assume exact reversal, which static imperfections break: report NaN then.
+    pred = [c2 + s2*sig_a**2, c2 + s2*obs(5 + a, cfg%t_r)/j**2]
+    if (present(mu)) pred = ieee_value(1.0_wp, ieee_quiet_nan)
 
     call make_dir(dir)
     call write_chain(cfg, h, dir, obs)
@@ -86,8 +90,8 @@ contains
        'participation(t_r)', 'participation(3t_r/2)', 'participation(2t_r)'], &
       [obs(1, cfg%t_r), obs(1, 2*cfg%t_r), maxval(abs(obs(2, :) - 1.0_wp)), &
        maxval(abs(obs(9, :) - j*(j + 1.0_wp))), sym_dev, &
-       (husimi_norm(q(:, l), j), l = 1, size(steps)), sym_end, c2 + s2*sig_a**2, &
-       c2 + s2*obs(5 + a, cfg%t_r)/j**2, (participation_ratio(q(:, l), j), l = 1, size(steps))])
+       (husimi_norm(q(:, l), j), l = 1, size(steps)), sym_end, pred, &
+       (participation_ratio(q(:, l), j), l = 1, size(steps))])
 
     write(*, '(a,f0.4,a,f0.4,a,es10.3,a)') prog//': h = ', h, ', eps = ', cfg%eps, &
       ', F(2t_r) - 1 = ', obs(1, 2*cfg%t_r) - 1.0_wp, ' -> '//dir
