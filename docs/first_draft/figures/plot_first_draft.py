@@ -93,16 +93,16 @@ def mark(ax, size=11):
 
 
 def scan_maps():
-    """Fig. [fig:scan]: Lambda, F_late, PR_late and PR_late/PR_early over the grid of initial states."""
+    """Fig. [fig:scan]: Lambda and F_late over the grid of initial states (PR panels commented out)."""
     d = load("scan.dat")
     n_phi = len(np.unique(np.round(d[:, 2], 12)))
     grid = lambda c: d[:, c].reshape(-1, n_phi)
     phi, z = grid(2), grid(3)
     panels = [(grid(4), r"(a) $\Lambda$", "Greys", None),
-              (grid(7), r"(b) $\overline{F}_{\rm late}$", "viridis", (0, 1)),
-              (grid(9) / (2 * J + 1), r"(c) $\overline{P}_{\rm late}/(2j+1)$", "viridis", (0, 0.6)),
-              (grid(9) / grid(8), r"(d) $\overline{P}_{\rm late}/\overline{P}_{\rm early}$", "coolwarm", (0.8, 1.2))]
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6.2), sharex=True, sharey=True)
+              (grid(7), r"(b) $\overline{F}_{\rm late}$", "viridis", (0, 1))]
+    # (grid(9) / (2 * J + 1), r"(c) $\overline{P}_{\rm late}/(2j+1)$", "viridis", (0, 0.6)),
+    # (grid(9) / grid(8), r"(d) $\overline{P}_{\rm late}/\overline{P}_{\rm early}$", "coolwarm", (0.8, 1.2))
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3), sharex=True, sharey=True)
     for ax, (v, title, cmap, lim) in zip(axes.flat, panels):
         im = ax.pcolormesh(phi, z, v, shading="nearest", cmap=cmap, rasterized=True,
                            vmin=None if lim is None else lim[0], vmax=None if lim is None else lim[1])
@@ -111,7 +111,7 @@ def scan_maps():
         mark(ax)
         ax.set_title(title)
         ax.label_outer()
-    axes[0, 0].legend(loc="upper left", fontsize=8, framealpha=0.9)
+    axes[0].legend(loc="upper left", fontsize=8, framealpha=0.9)
     fig.savefig(FIG_DIR / "scan.pdf", dpi=200)
 
 
@@ -130,29 +130,29 @@ def section():
 
 
 def scan_series():
-    """Fig. [fig:scan-series]: F(t) and PR(t) of the two selected states under the spin-j Floquet operator."""
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    """Fig. [fig:scan-series]: F(t) of the two selected states under the spin-j Floquet operator
+    (PR(t) panel and averaging-window bands commented out)."""
+    fig, ax = plt.subplots(figsize=(6, 3.3))
     t_scan = None
     for run, label, color in STATES:
         d = load(f"{run}/scan_series.dat")
         t_scan = int(d[-1, 0])
-        axes[0].plot(d[:, 0], d[:, 1], "-", color=color, lw=0.8, label=label)
-        axes[1].plot(d[:, 0], d[:, 2], "-", color=color, lw=0.8, label=label)
-    axes[0].axhline(1 / (2 * J + 1), color="k", ls=":", lw=1, label=r"$1/(2j+1)$")
-    axes[1].axhline(J + 1, color="k", ls=":", lw=1, label=r"$j+1$")
+        ax.plot(d[:, 0], d[:, 1], "-", color=color, lw=0.8, label=label)
+        # axes[1].plot(d[:, 0], d[:, 2], "-", color=color, lw=0.8, label=label)
+    ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=1, label=r"$1/(2j+1)$")
+    # axes[1].axhline(J + 1, color="k", ls=":", lw=1, label=r"$j+1$")
     t_e = SEL["sea"][10]
-    for ax in axes:
-        ax.axvspan(t_scan / 2, 3 * t_scan / 4, color="0.9", lw=0)
-        ax.axvspan(3 * t_scan / 4, t_scan, color="0.8", lw=0)
-        ax.axvline(t_e, color="C3", ls="--", lw=0.8)
-        ax.set_xlabel("$t$ (kicks)")
-        ax.set_xlim(0, t_scan)
-    axes[0].set_ylabel("$F(t)$")
-    axes[0].set_ylim(0, 1.02)
-    axes[1].set_ylabel("$P(t)$")
-    axes[1].set_ylim(0, 2 * J + 1)
-    axes[0].legend(fontsize=8, loc="upper right")
-    axes[1].legend(fontsize=8, loc="lower right")
+    # ax.axvspan(t_scan / 2, 3 * t_scan / 4, color="0.9", lw=0)
+    # ax.axvspan(3 * t_scan / 4, t_scan, color="0.8", lw=0)
+    ax.axvline(t_e, color="C3", ls="--", lw=0.8)
+    ax.set_xlabel("$t$ (kicks)")
+    ax.set_xlim(0, t_scan)
+    ax.set_ylabel("$F(t)$")
+    ax.set_ylim(0, 1.02)
+    # axes[1].set_ylabel("$P(t)$")
+    # axes[1].set_ylim(0, 2 * J + 1)
+    ax.legend(fontsize=8, loc="upper right")
+    # axes[1].legend(fontsize=8, loc="lower right")
     fig.savefig(FIG_DIR / "scan_series.pdf", dpi=200)
 
 
@@ -203,7 +203,7 @@ def echo_husimi(log=False):
             im = ax.pcolormesh(b[:, 1].reshape(-1, n_phi), b[:, 2].reshape(-1, n_phi), b[:, 5].reshape(-1, n_phi),
                                shading="nearest", cmap="viridis", norm=norm, rasterized=True)
             phase_axes(ax)
-            ax.plot(SEL[STATES[r][0]][2], SEL[STATES[r][0]][3], "+", color="w", ms=9, mew=1.2)
+            # ax.plot(SEL[STATES[r][0]][2], SEL[STATES[r][0]][3], "+", color="w", ms=9, mew=1.2)
             ax.set_title(f"{STATES[r][1]}, {titles[c]}", fontsize=9)
             ax.label_outer()
         fig.colorbar(im, ax=axes[r, :].tolist(), pad=0.01, label="$Q$")

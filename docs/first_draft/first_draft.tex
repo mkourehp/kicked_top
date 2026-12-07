@@ -1,4 +1,4 @@
-\documentclass[aps,pra,twocolumn,nofootinbib]{revtex4-2}
+\documentclass[aps,pra,onecolumn,nofootinbib]{revtex4-2}
 
 \usepackage{amsmath,amssymb}
 \usepackage{bm}
@@ -51,7 +51,9 @@ with polar angle $\theta$ and azimuth $\phi$. Its Hamiltonian is
   H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n),
 \end{equation}
 where $k$ is the torsion strength and $h$ the kick angle. One period, from just before a kick to just before the next
-one (\texttt{src/classical/map\_mod.f90}), is
+one
+% (\texttt{src/classical/map\_mod.f90})
+is
 \begin{enumerate}
   \item kick: rotate $\bm S_\cl$ about the $x$ axis by the angle $h$;
   \item torsion: rotate the result about the $z$ axis by the angle $k\,S^z_\cl$, where $S^z_\cl$ is the value
@@ -63,7 +65,9 @@ The Lyapunov exponent $\Lambda$ of a starting point is the growth rate of a smal
 \begin{equation}\label{eq:lyap}
   \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|},
 \end{equation}
-over $N_\Lambda$ kicks (\texttt{src/classical/lyapunov\_mod.f90}). $\Lambda\approx0$ in a stable island and $\Lambda>0$
+over $N_\Lambda$ kicks.
+% (\texttt{src/classical/lyapunov\_mod.f90})
+$\Lambda\approx0$ in a stable island and $\Lambda>0$
 in the chaotic sea.
 
 \subsection{Quantum top}\label{sec:qm}
@@ -72,7 +76,8 @@ The quantum top is a spin $j$ with spin operators $S^x_\qm, S^y_\qm, S^z_\qm$. I
 \begin{equation}\label{eq:Hqm}
   H_\qm(t) = \frac{k}{2j}\,(S^z_\qm)^2 + h\,S^x_\qm\sum_{n}\delta(t-n).
 \end{equation}
-One period is (\texttt{src/quantum/floquet\_mod.f90})
+One period is
+% (\texttt{src/quantum/floquet\_mod.f90})
 \begin{equation}\label{eq:Uqm}
   U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{k}{2j}:
 \end{equation}
@@ -86,7 +91,12 @@ The quantum state that is closest to a classical point $(\theta,\phi)$ is the sp
 \begin{equation}\label{eq:coh}
   |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle ,
 \end{equation}
-the state $S^z_\qm=j$ rotated to the direction $(\theta,\phi)$.
+the state $S^z_\qm=j$ rotated to the direction $(\theta,\phi)$. In the eigenstates $|j,m\rangle$ of $S^z_\qm$
+($S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$) it is
+\begin{equation}\label{eq:coh-m}
+  |\theta,\phi\rangle = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
+  \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle .
+\end{equation}
 
 \subsection{Qubit chain}\label{sec:qubit}
 
@@ -104,7 +114,8 @@ and the equal coupling $J_{il}=1/4$ this becomes
 \begin{equation}\label{eq:Hqb2}
   H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n).
 \end{equation}
-One period is (\texttt{src/chain/chain\_floquet\_mod.f90})
+One period is
+% (\texttt{src/chain/chain\_floquet\_mod.f90})
 \begin{equation}\label{eq:Uqb}
   \begin{gathered}
   U_\qb = U_H(\varepsilon)\,U_K(h),\\
@@ -128,7 +139,7 @@ torsion term & $\frac k2(S^z_\cl)^2$ & $\varepsilon(S^z_\qm)^2$, $\varepsilon=k/
   $\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=\varepsilon(S^z_\qb)^2$, $\varepsilon=k/n_q$, $J_{il}=1/4$ \\
 kick term & $hS^x_\cl\sum_n\delta(t-n)$ & $hS^x_\qm\sum_n\delta(t-n)$ & $\frac h2\sum_i\sigma^x_i\sum_n\delta(t-n)=hS^x_\qb\sum_n\delta(t-n)$ \\
 state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
-code & \texttt{src/classical/map\_mod.f90} & \texttt{src/quantum/floquet\_mod.f90} & \texttt{src/chain/chain\_floquet\_mod.f90} \\
+% code & \texttt{src/classical/map\_mod.f90} & \texttt{src/quantum/floquet\_mod.f90} & \texttt{src/chain/chain\_floquet\_mod.f90} \\
 \end{tabular}
 \end{ruledtabular}
 \end{table*}
@@ -169,13 +180,14 @@ For a state spread evenly over the $2j+1$ states of the spin, $F\approx1/(2j+1)$
   Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2,\qquad \frac{2j+1}{4\pi}\int Q\,d\Omega = 1,
 \end{equation}
 with $d\Omega=d\phi\,dS^z_\cl$ the area element of the sphere. For the qubit chain, $Q$ is computed from the symmetric part
-of the state (\texttt{src/quantum/husimi\_mod.f90}).
+of the state.
+% (\texttt{src/quantum/husimi\_mod.f90})
 
-\paragraph{Participation ratio.} The number of cells of area $4\pi/(2j+1)$ that $Q$ covers,
-\begin{equation}\label{eq:P}
-  P = \frac{(2j+1)\left(\int Q\,d\Omega\right)^2}{4\pi\int Q^2\,d\Omega}.
-\end{equation}
-$P\approx2$ for a coherent state, $P\approx j+1$ for a random state, and $P=2j+1$ for a uniform $Q$.
+% \paragraph{Participation ratio.} The number of cells of area $4\pi/(2j+1)$ that $Q$ covers,
+% \begin{equation}\label{eq:P}
+%   P = \frac{(2j+1)\left(\int Q\,d\Omega\right)^2}{4\pi\int Q^2\,d\Omega}.
+% \end{equation}
+% $P\approx2$ for a coherent state, $P\approx j+1$ for a random state, and $P=2j+1$ for a uniform $Q$.
 
 \paragraph{Ehrenfest time.} In the chaotic sea a coherent state of width $1/\sqrt j$ is stretched by $e^{\Lambda t}$.
 It covers the sphere after
@@ -188,26 +200,33 @@ kicks. After $t_E$ the state no longer follows a classical trajectory.
 
 We scan the coherent states $|\theta_0,\phi_0\rangle$ on a grid of $\num{NthetaScan}\times\num{NphiScan}$
 ($\num{Ngrid}$) points that are equally spaced in $\phi_0$ and in $\cos\theta_0$, so that each point represents the same
-area of the sphere. For each point (program \texttt{kicked\_top\_scan}):
+area of the sphere. For each point
+% (program \texttt{kicked\_top\_scan})
+we:
 \begin{enumerate}
   \item compute the classical $\Lambda$, \cref{eq:lyap}, with $N_\Lambda=\num{Nlyap}$;
-  \item evolve $|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks and record $F(t)$ and $P(t)$;
-  \item average them over two time windows: early, $t_{\rm scan}/2<t\le3t_{\rm scan}/4$, giving $P_{\rm early}$;
-        and late, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$ and $P_{\rm late}$.
+  \item evolve $|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks and record $F(t)$;
+  % and $P(t)$;
+  \item average $F$ over the last quarter, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$.
+  % average them over two time windows: early, $t_{\rm scan}/2<t\le3t_{\rm scan}/4$, giving $P_{\rm early}$;
+  % and late, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$ and $P_{\rm late}$.
 \end{enumerate}
 We then select:
 \begin{itemize}
-  \item the island state: the point with the smallest $P_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
-  \item the sea state: the point with the largest $P_{\rm late}$ among those with $\Lambda>\num{LamChaotic}$ and
-        $|P_{\rm late}/P_{\rm early}-1|<\num{SatTol}$.
+  \item the island state: the point with the largest $F_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
+  \item the sea state: a point with $\Lambda>\num{LamChaotic}$ and $F_{\rm late}$ close to $1/(2j+1)$.
+  % \item the island state: the point with the smallest $P_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
+  % \item the sea state: the point with the largest $P_{\rm late}$ among those with $\Lambda>\num{LamChaotic}$ and
+  %       $|P_{\rm late}/P_{\rm early}-1|<\num{SatTol}$.
 \end{itemize}
-The last condition requires that the spread of the sea state has stopped growing. A state that is stuck near an
-island edge spreads slowly and fails it. $t_{\rm scan}$ is much longer than $t_E$ of the sea state.
+% The last condition requires that the spread of the sea state has stopped growing. A state that is stuck near an
+% island edge spreads slowly and fails it.
+$t_{\rm scan}$ is much longer than $t_E$ of the sea state.
 
 \subsection{Butterfly echo}\label{sec:echo}
 
-Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
-with \texttt{src/combined/chain\_run\_mod.f90}:
+Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved:
+% with \texttt{src/combined/chain\_run\_mod.f90}
 \begin{enumerate}
   \item forward: $t_r$ steps $U_\qb$;
   \item at $t=t_r$: rotate qubit $i_{\rm flip}$ about the axis $a\in\{x,y,z\}$ by the angle $\vartheta$,
@@ -230,7 +249,9 @@ weight of its symmetric part,
   w_S = \sum_{m=-j}^{j}|\langle j,m|\psi\rangle|^2 ,
 \end{equation}
 with $|j,m\rangle$ the symmetric states with $S^z_\qb=m$. $w_S=1$ before the rotation and $w_S<1$ after it. $w_S$ equals
-the norm of $Q$, $\frac{2j+1}{4\pi}\int Q\,d\Omega$ (\texttt{husimi\_norm} in the code). The backward steps do not
+the norm of $Q$, $\frac{2j+1}{4\pi}\int Q\,d\Omega$.
+% (\texttt{husimi\_norm} in the code)
+The backward steps do not
 change $w_S$. Its value after the rotation is
 \begin{equation}\label{eq:wSpred}
   w_S = \cos^2\frac\vartheta2 + \sin^2\frac\vartheta2\,\frac{\langle (S^a_\qb)^2\rangle}{j^2},
@@ -260,20 +281,24 @@ hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFracti
   $j=\num{Jval}$ ($\varepsilon=\num{EpsVal}$). Each point is plotted at its initial position: azimuth $\phi_0$ (rad,
   horizontal) and $\cos\theta_0$ (vertical). (a)~Classical Lyapunov exponent $\Lambda$ (per kick) from $N_\Lambda=\num{Nlyap}$
   kicks. (b)~Fidelity $F$ of the quantum top, averaged over $3t_{\rm scan}/4<t\le t_{\rm scan}$ with
-  $t_{\rm scan}=\num{Tscan}$ kicks. (c)~Participation ratio $P$ averaged over the same window, divided by its maximum
-  $2j+1$. (d)~$P$ averaged over the late window divided by $P$ averaged over $t_{\rm scan}/2<t\le3t_{\rm scan}/4$;
-  close to one means that the spread has stopped growing. Blue star: island state; red star: sea state.}
+  $t_{\rm scan}=\num{Tscan}$ kicks.
+  % (c)~Participation ratio $P$ averaged over the same window, divided by its maximum
+  % $2j+1$. (d)~$P$ averaged over the late window divided by $P$ averaged over $t_{\rm scan}/2<t\le3t_{\rm scan}/4$;
+  % close to one means that the spread has stopped growing.
+  Blue star: island state; red star: sea state.}
   \label{fig:scan}
 \end{figure*}
 
-\Cref{fig:scan} shows the scan. In the chaotic sea ($\Lambda>0$, \cref{fig:scan}a) $P_{\rm late}$ is large and
-$F_{\rm late}$ is small. $F_{\rm late}$ is close to one only near the centers of stable islands, where a coherent
+\Cref{fig:scan} shows the scan. In the chaotic sea ($\Lambda>0$, \cref{fig:scan}a) $F_{\rm late}$ is small.
+% $P_{\rm late}$ is large
+$F_{\rm late}$ is close to one only near the centers of stable islands, where a coherent
 state stays where it started.
 
-The selected states are listed in \cref{tab:states}. The island state keeps $F_{\rm late}=\num{IslandFlate}$ and stays
-compact, $P_{\rm late}=\num{IslandPRlate}$, close to the coherent-state value $\num{PRcoherent}$. The sea state has
-$F_{\rm late}=\num{SeaFlate}$, close to $1/(2j+1)=\num{Frandom}$, and $P_{\rm late}=\num{SeaPRlate}$, close to the
-random-state value $j+1=\num{PRrandom}$. Its spread has stopped growing, $P_{\rm late}/P_{\rm early}=\num{SeaPRratio}$.
+The selected states are listed in \cref{tab:states}. The island state keeps $F_{\rm late}=\num{IslandFlate}$.
+% and stays compact, $P_{\rm late}=\num{IslandPRlate}$, close to the coherent-state value $\num{PRcoherent}$.
+The sea state has $F_{\rm late}=\num{SeaFlate}$, close to $1/(2j+1)=\num{Frandom}$.
+% and $P_{\rm late}=\num{SeaPRlate}$, close to the
+% random-state value $j+1=\num{PRrandom}$. Its spread has stopped growing, $P_{\rm late}/P_{\rm early}=\num{SeaPRratio}$.
 Its Ehrenfest time is $t_E=\num{SeaTehrenfest}$ kicks, so $t_{\rm scan}=\num{SeaTscanOverTe}\,t_E$.
 
 \begin{table}
@@ -286,8 +311,8 @@ Its Ehrenfest time is $t_E=\num{SeaTehrenfest}$ kicks, so $t_{\rm scan}=\num{Sea
 $(\theta_0,\phi_0)$ & $(\num{IslandThetaZero},\num{IslandPhiZero})$ & $(\num{SeaThetaZero},\num{SeaPhiZero})$ \\
 $\Lambda$ & $\num{IslandLambda}$ & $\num{SeaLambda}$ \\
 $F_{\rm late}$ & $\num{IslandFlate}$ & $\num{SeaFlate}$ \\
-$P_{\rm late}$ & $\num{IslandPRlate}$ & $\num{SeaPRlate}$ \\
-$P_{\rm late}/P_{\rm early}$ & $\num{IslandPRratio}$ & $\num{SeaPRratio}$ \\
+% $P_{\rm late}$ & $\num{IslandPRlate}$ & $\num{SeaPRlate}$ \\
+% $P_{\rm late}/P_{\rm early}$ & $\num{IslandPRratio}$ & $\num{SeaPRratio}$ \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -304,19 +329,20 @@ $P_{\rm late}/P_{\rm early}$ & $\num{IslandPRratio}$ & $\num{SeaPRratio}$ \\
 
 \begin{figure*}
   \centering
-  \figorph[0.9\textwidth]{figures/scan_series.pdf}
+  \figorph[0.6\textwidth]{figures/scan_series.pdf}
   \caption{Quantum top, $\psi(t)=U_\qm^t|\theta_0,\phi_0\rangle$, for $h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$.
   Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state
-  $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~Fidelity $F(t)$; dotted line: $1/(2j+1)$. (b)~Participation ratio $P(t)$;
-  dotted line: $j+1$. Gray bands: early and late averaging windows. Dashed red line: $t_E=\num{SeaTehrenfest}$ kicks of
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Fidelity $F(t)$; dotted line: $1/(2j+1)$.
+  % (b)~Participation ratio $P(t)$; dotted line: $j+1$. Gray bands: early and late averaging windows.
+  Dashed red line: $t_E=\num{SeaTehrenfest}$ kicks of
   the sea state. Time $t$ in kicks.}
   \label{fig:scan-series}
 \end{figure*}
 
 In the classical phase portrait (\cref{fig:section}) the island state lies inside a small island. The sea state lies in the chaotic sea, and its orbit fills the sea.
-\Cref{fig:scan-series} shows the quantum time series. For the island state $F$ stays near $0.9$ and $P$ near $2$ for all
-$300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few kicks, and $P$ rises to a plateau near
-$j+1$ and stays there.
+\Cref{fig:scan-series} shows the quantum time series. For the island state $F$ stays near $0.9$ for all
+$300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few kicks and stays there.
+% For the island state $P$ stays near $2$; for the sea state $P$ rises to a plateau near $j+1$ and stays there.
 
 \subsection{Butterfly echo}\label{sec:res-echo}
 
@@ -339,7 +365,7 @@ $j+1$ and stays there.
   ($t_r=\num{Tr}$ kicks) for the echo of \cref{fig:echo}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$,
   qubit $i_{\rm flip}=\num{Iflip}$ rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
-  $(\num{SeaThetaZero},\num{SeaPhiZero})$. White cross: starting point. Horizontal axis: $\phi$ (rad); vertical axis:
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
   $\cos\theta$; color: $Q$, same scale in each row. After the rotation the symmetric part has weight $w_S<1$, so $Q$ is
   fainter.}
   \label{fig:husimi}
@@ -353,7 +379,7 @@ $j+1$ and stays there.
   $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit $i_{\rm flip}=\num{Iflip}$
   rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
-  $(\num{SeaThetaZero},\num{SeaPhiZero})$. White cross: starting point. Horizontal axis: $\phi$ (rad); vertical axis:
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
   $\cos\theta$.}
   \label{fig:husimi-log}
 \end{figure*}
