@@ -149,7 +149,7 @@ program scan_main
   end do
 
   ! 5. static imperfections
-  if (size(cfg%delta) > 0 .or. cfg%n_dscan >= 2) call impurity()
+  call impurity()
 
 contains
 
@@ -162,6 +162,14 @@ contains
     integer, allocatable :: seed_arr(:)
     integer :: n_seed, ii, l, ia, ib, uu, tr
     character(len=16) :: buf
+
+    if (size(cfg%delta) == 0 .and. cfg%n_dscan < 2) then
+      ! Empty manifest, so no impurity runs of an earlier config are taken as current.
+      open(newunit=uu, file=trim(cfg%out_dir)//'/impurity.dat', status='replace', action='write')
+      write(uu, '(a)') '# '//title()//': no impurity runs'
+      close(uu)
+      return
+    end if
 
     call random_seed(size=n_seed)
     seed_arr = [(cfg%seed + 37*ii, ii = 1, n_seed)]
