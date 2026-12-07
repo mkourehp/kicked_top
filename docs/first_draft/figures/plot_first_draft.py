@@ -56,7 +56,10 @@ IMP_LINES = ["-", "--", ":"]
 def deltas():
     """Imperfection amplitudes of the full runs, from data/impurity.dat (empty if the runs are off)."""
     path = DATA_DIR / "impurity.dat"
-    return list(np.loadtxt(path, ndmin=2)[:, 1]) if path.exists() else []
+    if "delta" not in CFG or not path.exists():
+        return []
+    v = np.loadtxt(path, ndmin=2)
+    return list(v[:, 1]) if v.size else []
 
 
 def load(path):
