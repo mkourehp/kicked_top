@@ -260,12 +260,40 @@ with $\langle (S^a_\qb)^2\rangle$ taken at $t_r$.
 We record $F(t)$ for $0\le t\le2t_r$ and $Q$ at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$. We also run each echo without the
 rotation, and scan $\vartheta$ and $a$ at fixed $t_r$, and $t_r$ at fixed $\vartheta$ and $a$.
 
+\subsection{Impurity}\label{sec:imp}
+
+We repeat each echo without the rotation $R$, but with a static impurity: small random errors in the couplings and in
+the kicks of the qubit chain,
+\begin{equation}\label{eq:imp}
+  J_{il} = \frac14 + \delta\,r_{il},\qquad h_i = h + \delta\,r_i .
+\end{equation}
+$\delta$ is the impurity strength. The numbers $r_{il}=r_{li}$ ($i\neq l$) and $r_i$ are random and uniform in
+$[-1/2,1/2]$. They are drawn once and kept the same for all $\delta$, for both states, and for the forward and the
+backward steps. Qubit $i$ is kicked by $e^{-i h_i\sigma^x_i/2}$, so the Hamiltonian is
+\begin{equation}\label{eq:Himp}
+  H^\delta_\qb(t) = \varepsilon\sum_{i,l}J_{il}\,\sigma_i^z\sigma_l^z
+  + \frac12\sum_i h_i\,\sigma_i^x\sum_n\delta(t-n) ,
+\end{equation}
+which is $H_\qb$ of \cref{eq:Hqb} for $\delta=0$. The forward step is
+$U^\delta = e^{-i\varepsilon\sum_{i,l}J_{il}\sigma_i^z\sigma_l^z}\prod_i e^{-ih_i\sigma^x_i/2}$. The backward step is
+\begin{equation}\label{eq:Urimp}
+  U^\delta_r = \prod_i e^{-i(-h+\delta r_i)\sigma^x_i/2}\;e^{-i(2\pi-\varepsilon)\sum_{i,l}J_{il}\sigma_i^z\sigma_l^z} .
+\end{equation}
+Only the sign of $h$ is reversed, not the sign of the errors $\delta r_i$. The coupling errors act for a time
+$2\pi-\varepsilon$ in the backward step and $\varepsilon$ in the forward step. So $U^\delta_rU^\delta\neq1$ and
+$F(2t_r)<1$. The errors differ from qubit to qubit, so the state also leaves the symmetric states, $w_S<1$.
+
+We record the same quantities as for the butterfly echo: $F(t)$ for $0\le t\le2t_r$, $Q$ at
+$t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$, and $w_S(2t_r)$. We also scan $\delta$ at fixed $t_r$, and $t_r$ at fixed $\delta$.
+
 \subsection{Parameters}\label{sec:params}
 
 $h=\num{Hval}$, $k=\num{Kval}$, $n_q=\num{NqVal}$ ($j=\num{Jval}$, $\varepsilon=k/n_q=\num{EpsVal}$), $t_r=\num{Tr}$,
 $i_{\rm flip}=\num{Iflip}$, $a=\num{FlipAxis}$, $\vartheta=\pi$. At $h=\pi/2$ and $k=2.4$ no coherent state stays in an
 island at this $j$ (the best one reaches $F_{\rm late}\approx0.38$). At $h=\num{Hval}$ the islands are large enough to
-hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere.
+hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere. Impurity:
+$\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ (small, medium, large; see \cref{sec:res-imp}), one realization of
+the $r_{il}$, $r_i$ (random seed $\num{ImpSeed}$).
 
 %=====================================================================
 \section{Results}\label{sec:results}
@@ -443,6 +471,106 @@ zeros of $Q$.
   \item For $a=y$, the island echo is between $0.21$ and $0.27$ for all $t_r$ from $5$ to $40$. The sea echo is $0.11$
         at $t_r=5$, which is shorter than $t_E$, and between $2\times10^{-3}$ and $2\times10^{-2}$ for $t_r\ge10$.
   \item $w_S(2t_r)$ is between $0.25$ and $0.47$ for both states and all $t_r$.
+\end{itemize}
+
+\clearpage
+\subsection{Impurity}\label{sec:res-imp}
+
+Here the echo has no rotation. Instead the chain has the static impurity of \cref{eq:imp} with strength $\delta$, and the
+backward steps use \cref{eq:Urimp}. We first tried $\delta=10^{-6}$, $10^{-4}$, $10^{-2}$. For $10^{-6}$ and $10^{-4}$ both
+states return almost perfectly, $F(2t_r)>0.999$ (\cref{fig:imp-scans}a), so these two values show the same behavior. We
+therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small, medium and large impurity. Between them $\delta$ grows by a factor of four.
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/imp_fidelity.pdf}
+  \caption{Echo with an impurity and without rotation on the qubit chain, $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$): fidelity $F(t)$ versus time $t$
+  (kicks). $t_r=\num{Tr}$ forward steps (until the dotted vertical line), then $t_r$ backward steps, with
+  $J_{il}=1/4+\delta r_{il}$ and $h_i=h+\delta r_i$ (one fixed random realization). Solid: $\delta=\num{DeltaA}$;
+  dashed: $\delta=\num{DeltaB}$; dotted: $\delta=\num{DeltaC}$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal dotted line: $1/(2j+1)$.
+  (a)~Linear, (b)~logarithmic scale.}
+  \label{fig:imp}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \figorph[\textwidth]{figures/imp_husimi.pdf}
+  \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$
+  ($t_r=\num{Tr}$ kicks) for the echo with an impurity of \cref{fig:imp}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), no rotation. Rows 1--3: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$ with $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$; rows 4--6: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$ with the same $\delta$. Horizontal axis: $\phi$ (rad); vertical axis:
+  $\cos\theta$; color: $Q$, same scale in each row.}
+  \label{fig:imp-husimi}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \figorph[\textwidth]{figures/imp_husimi_log.pdf}
+  \caption{Same as \cref{fig:imp-husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in
+  each row (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
+  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$ kicks, no rotation. Rows 1--3: island state
+  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$ with $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$; rows 4--6: sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis: $\cos\theta$.}
+  \label{fig:imp-husimi-log}
+\end{figure*}
+
+\begin{table}
+\caption{Echo with an impurity and without rotation on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$).}
+\label{tab:imp}
+\begin{ruledtabular}
+\begin{tabular}{lcccccc}
+ & \multicolumn{3}{c}{island} & \multicolumn{3}{c}{sea} \\
+$\delta$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ \\
+\hline
+$F(t_r)$ & $\num{IslandImpFtrA}$ & $\num{IslandImpFtrB}$ & $\num{IslandImpFtrC}$ & $\num{SeaImpFtrA}$ & $\num{SeaImpFtrB}$ & $\num{SeaImpFtrC}$ \\
+$F(2t_r)$ & $\num{IslandImpFechoA}$ & $\num{IslandImpFechoB}$ & $\num{IslandImpFechoC}$ & $\num{SeaImpFechoA}$ & $\num{SeaImpFechoB}$ & $\num{SeaImpFechoC}$ \\
+$w_S(2t_r)$ & $\num{IslandImpSymWeightA}$ & $\num{IslandImpSymWeightB}$ & $\num{IslandImpSymWeightC}$ & $\num{SeaImpSymWeightA}$ & $\num{SeaImpSymWeightB}$ & $\num{SeaImpSymWeightC}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\Cref{fig:imp} and \cref{tab:imp} compare the two states. During the forward steps the impurity changes almost nothing:
+$F(t_r)$ is the same for the three $\delta$, about $0.9$ for the island state and about $0.01$ for the sea state. The
+difference appears in the backward steps, where the coupling errors act $(2\pi-\varepsilon)/\varepsilon\approx52$ times
+longer than in the forward steps:
+\begin{itemize}
+  \item small impurity, $\delta=\num{DeltaA}$: both states return, $F(2t_r)=\num{IslandImpFechoA}$ (island) and
+        $\num{SeaImpFechoA}$ (sea);
+  \item medium impurity, $\delta=\num{DeltaB}$: the island state still returns, $F(2t_r)=\num{IslandImpFechoB}$; the sea
+        state returns only half, $F(2t_r)=\num{SeaImpFechoB}$;
+  \item large impurity, $\delta=\num{DeltaC}$: the island state keeps $F(2t_r)=\num{IslandImpFechoC}$; the sea state does
+        not return, $F(2t_r)=\num{SeaImpFechoC}$, close to $1/(2j+1)$.
+\end{itemize}
+So the same impurity spoils the echo of the sea state much more than that of the island state.
+
+The Husimi snapshots (\cref{fig:imp-husimi}) show this directly. The forward steps look the same for all $\delta$: the
+island state stays a compact spot, and the sea state spreads over the sphere. At $2t_r$ the island state is back at its
+starting point for all three $\delta$, only fainter for $\delta=\num{DeltaC}$. The sea state is back at its starting point
+for $\delta=\num{DeltaA}$, partly back for $\delta=\num{DeltaB}$, and not back for $\delta=\num{DeltaC}$. The fainter $Q$
+comes from leakage out of the symmetric states, $w_S(2t_r)<1$ in \cref{tab:imp}, because the errors differ from qubit
+to qubit. The logarithmic scale (\cref{fig:imp-husimi-log}) shows that at $2t_r$ the island state still has its largest
+$Q$ at the starting point for all $\delta$, while for the sea state with $\delta=\num{DeltaC}$ $Q$ remains spread over
+the sphere.
+
+\begin{figure*}
+  \centering
+  \figorph[0.9\textwidth]{figures/imp_scans.pdf}
+  \caption{Echo with an impurity and without rotation on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$)), one fixed random realization of
+  $r_{il}$, $r_i$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~$F(2t_r)$ (circles, solid) and $w_S(2t_r)$ (squares, dashed) versus impurity strength
+  $\delta$ at $t_r=\num{Tr}$ kicks; dotted vertical lines: $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$. (b)~$F(2t_r)$ versus $t_r$ (kicks) for
+  $\delta=\num{DeltaA}$ (solid), $\num{DeltaB}$ (dashed), $\num{DeltaC}$ (dotted). Logarithmic axes as shown.}
+  \label{fig:imp-scans}
+\end{figure*}
+
+\Cref{fig:imp-scans} shows how the echo depends on $\delta$ and on $t_r$:
+\begin{itemize}
+  \item For $\delta\le10^{-4}$ both states return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$
+        for the sea state and near $\delta=1.6\times10^{-2}$ for the island state, about four times larger. For
+        $\delta\ge3\times10^{-2}$ neither state returns.
+  \item For the island state $F(2t_r)$ changes slowly with $t_r$: from $t_r=5$ to $40$ it goes from $1.00$ to $0.98$
+        ($\delta=\num{DeltaA}$), from $0.97$ to $0.87$ ($\num{DeltaB}$) and from $0.63$ to $0.44$ ($\num{DeltaC}$).
+  \item For the sea state $F(2t_r)$ falls faster: from $0.99$ to $0.93$ ($\delta=\num{DeltaA}$) and from $0.90$ to $0.29$
+        ($\num{DeltaB}$). For $\delta=\num{DeltaC}$ it is $0.16$ at $t_r=5$ and below $0.05$ for $t_r\ge10$.
 \end{itemize}
 
 \end{document}

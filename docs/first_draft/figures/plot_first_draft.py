@@ -1,7 +1,8 @@
 """Figures and numbers of docs/first_draft/first_draft.tex from the data written by
 `make doc first_draft compute` (kicked_top_scan with configs_scan/scan.nml):
 initial-condition scan, phase portrait with the two selected states, spin-j scan series,
-chain echo fidelity, Husimi snapshots (linear and log color), flip-angle/axis and t_r scans.
+chain echo fidelity, Husimi snapshots (linear and log color), flip-angle/axis and t_r scans,
+and the echo without flip under static imperfections (fidelity, Husimi snapshots, delta and t_r scans).
 Writes figures/*.pdf and figures/numbers.tex (one \\newcommand per number quoted in the draft)."""
 
 import re
@@ -42,12 +43,20 @@ DEFAULTS = {
     "classical": {"n_kicks": "1000", "n_theta": "12", "n_phi": "12"},
     "chain": {"t_r": "30", "i_flip": "1", "flip_axis": "y", "flip_angle": str(np.pi),
               "n_angle": "0", "tr_step": "0", "tr_max": "0"},
+    "impurity": {"seed": "1", "n_dscan": "0", "dscan_min": "1e-6", "dscan_max": "1e-1"},
 }
 NML = {g: {**d, **namelist(CONFIG).get(g, {})} for g, d in DEFAULTS.items()}
-CFG = {**NML["system"], **NML["scan"], **NML["chain"]}
+CFG = {**NML["system"], **NML["scan"], **NML["chain"], **NML["impurity"]}
 H, K, NQ = float(CFG["h"]), float(CFG["k"]), int(CFG["n_q"])
 J = NQ / 2
 T_R = int(CFG["t_r"])
+IMP_LINES = ["-", "--", ":"]
+
+
+def deltas():
+    """Imperfection amplitudes of the full runs, from data/impurity.dat (empty if the runs are off)."""
+    path = DATA_DIR / "impurity.dat"
+    return list(np.loadtxt(path, ndmin=2)[:, 1]) if path.exists() else []
 
 
 def load(path):
@@ -183,16 +192,20 @@ def echo_fidelity():
 LOG_DECADES = 6
 
 
-def echo_husimi(log=False):
+def echo_husimi(log=False, runs=None, name="echo_husimi"):
     """Fig. [fig:husimi] (linear color) or [fig:husimi-log] (log color, LOG_DECADES decades below each row's maximum):
-    Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r."""
+    Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r.
+    runs: (directory, row title) per row; default: the butterfly echo of both states."""
+    if runs is None:
+        runs = [(f"{run}/chain", label) for run, label, _ in STATES]
     blocks, titles = [], None
-    for run, _, _ in STATES:
-        d = load(f"{run}/chain/husimi.dat")
+    for run, _ in runs:
+        d = load(f"{run}/husimi.dat")
         ts = np.unique(d[:, 0]).astype(int)
         blocks.append([d[d[:, 0] == t] for t in ts])
         titles = [f"$t = {t}$" for t in ts]
-    fig, axes = plt.subplots(2, len(titles), figsize=(3.0 * len(titles), 5.4), sharex=True, sharey=True)
+    fig, axes = plt.subplots(len(runs), len(titles), figsize=(3.0 * len(titles), 2.7 * len(runs)),
+                             sharex=True, sharey=True, squeeze=False)
     for r, row in enumerate(blocks):
         vmax = max(b[:, 5].max() for b in row)
         for c, b in enumerate(row):
@@ -204,10 +217,10 @@ def echo_husimi(log=False):
                                shading="nearest", cmap="viridis", norm=norm, rasterized=True)
             phase_axes(ax)
             # ax.plot(SEL[STATES[r][0]][2], SEL[STATES[r][0]][3], "+", color="w", ms=9, mew=1.2)
-            ax.set_title(f"{STATES[r][1]}, {titles[c]}", fontsize=9)
+            ax.set_title(f"{runs[r][1]}, {titles[c]}", fontsize=9)
             ax.label_outer()
         fig.colorbar(im, ax=axes[r, :].tolist(), pad=0.01, label="$Q$")
-    fig.savefig(FIG_DIR / ("echo_husimi_log.pdf" if log else "echo_husimi.pdf"), dpi=150)
+    fig.savefig(FIG_DIR / (f"{name}_log.pdf" if log else f"{name}.pdf"), dpi=150)
 
 
 def echo_scans():
@@ -240,6 +253,70 @@ def echo_scans():
     axes[1].set_title(r"(b) $\vartheta = \pi$, $a = " + CFG["flip_axis"] + "$")
     axes[1].legend(fontsize=7, loc="lower right")
     fig.savefig(FIG_DIR / "echo_scans.pdf", dpi=200)
+
+
+def delta_label(d):
+    return rf"$\delta={d:g}$"
+
+
+def imp_fidelity():
+    """Fig. [fig:imp-echo]: chain fidelity F(t) without flip under static imperfections, one line style per delta."""
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    for run, label, color in STATES:
+        for l, d in enumerate(deltas()):
+            f = load(f"{run}/impurity_{l + 1}/fidelity.dat")
+            for ax in axes:
+                ax.plot(f[:, 0], f[:, 1], IMP_LINES[l % 3], color=color, lw=1.2, label=f"{label}, {delta_label(d)}")
+    for ax in axes:
+        ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
+        ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=0.8)
+        ax.set_xlabel("$t$ (kicks)")
+        ax.set_xlim(0, 2 * T_R)
+    axes[0].set_ylim(0, 1.05)
+    axes[0].set_ylabel("$F(t)$")
+    axes[0].set_title("(a) linear scale")
+    axes[1].set_yscale("log")
+    axes[1].set_ylim(1e-6, 2)
+    axes[1].set_title("(b) logarithmic scale")
+    axes[0].legend(fontsize=7, loc="lower left")
+    fig.savefig(FIG_DIR / "imp_fidelity.pdf", dpi=200)
+
+
+def imp_husimi(log=False):
+    """Figs. [fig:imp-husimi], [fig:imp-husimi-log]: Husimi snapshots of the imperfect echoes, one row per state and delta."""
+    runs = [(f"{run}/impurity_{l + 1}", f"{label}, " + delta_label(d))
+            for run, label, _ in STATES for l, d in enumerate(deltas())]
+    echo_husimi(log=log, runs=runs, name="imp_husimi")
+
+
+def imp_scans():
+    """Fig. [fig:imp-scans]: F(2t_r) and w_S(2t_r) versus delta, and F(2t_r) versus t_r for each delta."""
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    for run, label, color in STATES:
+        path = DATA_DIR / run / "delta_scan.dat"
+        if int(CFG["n_dscan"]) >= 2 and path.exists():
+            v = load(f"{run}/delta_scan.dat")
+            axes[0].loglog(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
+            axes[0].loglog(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
+        path = DATA_DIR / run / "impurity_tr_scan.dat"
+        if int(CFG["tr_step"]) > 0 and path.exists():
+            v = load(f"{run}/impurity_tr_scan.dat")
+            for l, d in enumerate(deltas()):
+                w = v[v[:, 0] == l + 1]
+                axes[1].semilogy(w[:, 2], w[:, 4], "o" + IMP_LINES[l % 3], color=color, ms=3, lw=1,
+                                 label=f"{label}, {delta_label(d)}")
+    for d in deltas():
+        axes[0].axvline(d, color="0.6", ls=":", lw=0.8)
+    axes[0].set_xlabel(r"$\delta$")
+    axes[0].set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
+    axes[0].set_ylim(1e-6, 2)
+    axes[0].set_title(f"(a) $t_r = {T_R}$")
+    axes[0].legend(fontsize=7, loc="lower left")
+    axes[1].set_xlabel("$t_r$ (kicks)")
+    axes[1].set_ylabel("$F(2t_r)$")
+    axes[1].set_title(r"(b) $F(2t_r)$ versus $t_r$")
+    axes[1].legend(fontsize=6.5, ncol=2, loc="lower left")
+    fig.savefig(FIG_DIR / "imp_scans.pdf", dpi=200)
 
 
 def fmt(x, digits=2):
@@ -282,6 +359,15 @@ def numbers():
                     f"{tag}SymWeightPred": fmt(s["sym_weight_predicted"], 2),
                     f"{tag}HusimiNormEnd": fmt(s["husimi_norm(2t_r)"], 2),
                     f"{tag}PRtr": fmt(s["participation(t_r)"], 2)})
+    for l, d in enumerate(deltas()):
+        tag_l = "ABC"[l] if l < 3 else str(l)
+        out[f"Delta{tag_l}"] = f"{d:g}"
+        for run, tag in [("island", "Island"), ("sea", "Sea")]:
+            s = summary(f"{run}/impurity_{l + 1}/summary.dat")
+            out.update({f"{tag}ImpFtr{tag_l}": fmt(s["F(t_r)"], 2), f"{tag}ImpFecho{tag_l}": fmt(s["F(2t_r)"], 2),
+                        f"{tag}ImpDev{tag_l}": fmt(abs(1 - s["F(2t_r)"]), 2),
+                        f"{tag}ImpSymWeight{tag_l}": fmt(s["symmetric_weight(2t_r)"], 2)})
+    out["ImpSeed"] = CFG["seed"]
     out["SeaTehrenfest"] = fmt(SEL["sea"][10], 2)
     out["SeaTscanOverTe"] = fmt(SEL["sea"][11], 2)
     lines = ["% Generated by plot_first_draft.py from figures/data; do not edit."]
@@ -297,4 +383,9 @@ if __name__ == "__main__":
     echo_husimi()
     echo_husimi(log=True)
     echo_scans()
+    if deltas():
+        imp_fidelity()
+        imp_husimi()
+        imp_husimi(log=True)
+    imp_scans()
     numbers()

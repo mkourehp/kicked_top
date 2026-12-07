@@ -14,6 +14,9 @@
 ! so the coefficient eps -> 2 pi - eps, h -> -h and the two factors are
 ! swapped. The eigenvalues m**2 of H_zz (m all integer or all half-integer) give
 ! exp(-i 2 pi H_zz) = global phase, so backward_step = U^dagger up to that phase.
+!
+! Static imperfections (optional mu): qubit i is kicked by h + mu(i) forward and by
+! -h + mu(i) backward (mu does not change sign); random couplings V_il enter through e.
 module chain_floquet_mod
   use kinds_mod, only: wp, two_pi
   implicit none
@@ -66,15 +69,20 @@ contains
 
   ! psi -> exp(-i alpha J_x) psi = prod_i exp(-i alpha/2 sigma^x_i) psi, the x case of
   ! rotate_qubit applied to every qubit. Rotates the spin about x by alpha,
-  ! lecture notes eq. (17) [eq:rotation-x].
-  subroutine rotate_x(psi, n_q, alpha)
+  ! lecture notes eq. (17) [eq:rotation-x]. With mu, qubit i is rotated by alpha + mu(i).
+  subroutine rotate_x(psi, n_q, alpha, mu)
     complex(wp), intent(inout) :: psi(0:)
     integer, intent(in) :: n_q
     real(wp), intent(in) :: alpha
+    real(wp), intent(in), optional :: mu(:)
     integer :: i
 
     do i = 1, n_q
-      call rotate_qubit(psi, i, 'x', alpha)
+      if (present(mu)) then
+        call rotate_qubit(psi, i, 'x', alpha + mu(i))
+      else
+        call rotate_qubit(psi, i, 'x', alpha)
+      end if
     end do
   end subroutine rotate_x
 
@@ -118,27 +126,29 @@ contains
 
   ! One period: U = exp(-i eps H_zz) exp(-i h J_x)
   ! (first the kick, then the couplings for one period).
-  subroutine forward_step(psi, n_q, h, eps, e)
+  subroutine forward_step(psi, n_q, h, eps, e, mu)
     complex(wp), intent(inout) :: psi(0:)
     integer, intent(in) :: n_q
     real(wp), intent(in) :: h
     real(wp), intent(in) :: eps
     real(wp), intent(in) :: e(0:)
+    real(wp), intent(in), optional :: mu(:)
 
-    call rotate_x(psi, n_q, h)
+    call rotate_x(psi, n_q, h, mu)
     call zz_coupling(psi, e, eps)
   end subroutine forward_step
 
   ! Backward period: exp(+i h J_x) exp(-i (2 pi - eps) H_zz) = U^dagger (up to a global phase).
-  subroutine backward_step(psi, n_q, h, eps, e)
+  subroutine backward_step(psi, n_q, h, eps, e, mu)
     complex(wp), intent(inout) :: psi(0:)
     integer, intent(in) :: n_q
     real(wp), intent(in) :: h
     real(wp), intent(in) :: eps
     real(wp), intent(in) :: e(0:)
+    real(wp), intent(in), optional :: mu(:)
 
     call zz_coupling(psi, e, two_pi - eps)
-    call rotate_x(psi, n_q, -h)
+    call rotate_x(psi, n_q, -h, mu)
   end subroutine backward_step
 
 end module chain_floquet_mod

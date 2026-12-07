@@ -7,6 +7,8 @@
 !  3. Classical phase portrait and the orbits of both states.
 !  4. Butterfly echo of both states on the n_q-qubit chain (chain_run_mod), with and without
 !     the flip, and the optional flip-angle/axis and t_r scans.
+!  5. Optional: echo without flip under static imperfections of amplitude delta
+!     (J_il = 1/4 + delta r_il, h_i = h + delta r_i), with the delta and t_r scans.
 ! Usage: kicked_top_scan [config_scan.nml]
 program scan_main
   use kinds_mod, only: wp
@@ -146,7 +148,108 @@ program scan_main
     if (cfg%tr_step > 0) call tr_scan(i)
   end do
 
+  ! 5. static imperfections
+  if (size(cfg%delta) > 0 .or. cfg%n_dscan >= 2) call impurity()
+
 contains
+
+  ! Echo without flip under static imperfections. One realization r_il = r_li (i /= l),
+  ! r_i uniform in [-1/2, 1/2], scaled by each delta: J_il = 1/4 + delta r_il, h_i = h + delta r_i.
+  ! Full runs <name>/impurity_<l> for cfg%delta(l), <name>/delta_scan.dat, <name>/impurity_tr_scan.dat.
+  subroutine impurity()
+    real(wp) :: rv(cfg%n_q, cfg%n_q), rh(cfg%n_q), d, f_tr, f_end, w
+    real(wp), allocatable :: e(:)
+    integer, allocatable :: seed_arr(:)
+    integer :: n_seed, ii, l, ia, ib, uu, tr
+    character(len=16) :: buf
+
+    call random_seed(size=n_seed)
+    seed_arr = [(cfg%seed + 37*ii, ii = 1, n_seed)]
+    call random_seed(put=seed_arr)
+    call random_number(rv)
+    call random_number(rh)
+    rv = rv - 0.5_wp
+    rh = rh - 0.5_wp
+    do ia = 1, cfg%n_q
+      rv(ia, ia) = 0.0_wp
+      do ib = ia + 1, cfg%n_q
+        rv(ib, ia) = rv(ia, ib)
+      end do
+    end do
+
+    open(newunit=uu, file=trim(cfg%out_dir)//'/impurity.dat', status='replace', action='write')
+    write(uu, '(a,i0)') '# '//title()//', seed = ', cfg%seed
+    write(uu, '(a)') '# l delta   (J_il = 1/4 + delta r_il, h_i = h + delta r_i, r in [-1/2, 1/2])'
+    do l = 1, size(cfg%delta)
+      write(uu, '(i0,1x,es23.15e3)') l, cfg%delta(l)
+    end do
+    close(uu)
+
+    r%butterfly_effect = .false.
+    r%t_r = cfg%t_r
+    do ii = 1, 2
+      do l = 1, size(cfg%delta)
+        e = zz_energies(cfg%n_q, 0.25_wp + cfg%delta(l)*rv)
+        write(buf, '(i0)') l
+        call run_chain(r, cfg%h, theta(sel(ii)), phi(sel(ii)), e, hus_theta, hus_phi, &
+                       trim(cfg%out_dir)//'/'//trim(names(ii))//'/impurity_'//trim(buf), prog, cfg%delta(l)*rh)
+      end do
+
+      if (cfg%n_dscan >= 2) then
+        open(newunit=uu, file=trim(cfg%out_dir)//'/'//trim(names(ii))//'/delta_scan.dat', status='replace', &
+             action='write')
+        write(uu, '(a,i0,a,i0)') '# '//title()//', seed = ', cfg%seed, ', t_r = ', cfg%t_r
+        write(uu, '(a)') '# delta F(t_r) F(2t_r) symmetric_weight(2t_r)'
+        do l = 0, cfg%n_dscan - 1
+          d = cfg%dscan_min*(cfg%dscan_max/cfg%dscan_min)**(real(l, wp)/real(cfg%n_dscan - 1, wp))
+          call echo_imperfect(ii, d, rv, rh, cfg%t_r, f_tr, f_end, w)
+          write(uu, '(4(es23.15e3,1x))') d, f_tr, f_end, w
+        end do
+        close(uu)
+        write(*, '(a)') prog//': delta scan -> '//trim(cfg%out_dir)//'/'//trim(names(ii))//'/delta_scan.dat'
+      end if
+
+      if (cfg%tr_step > 0 .and. size(cfg%delta) > 0) then
+        open(newunit=uu, file=trim(cfg%out_dir)//'/'//trim(names(ii))//'/impurity_tr_scan.dat', &
+             status='replace', action='write')
+        write(uu, '(a,i0)') '# '//title()//', seed = ', cfg%seed
+        write(uu, '(a)') '# l delta t_r F(t_r) F(2t_r) symmetric_weight(2t_r)   (blank line between delta values)'
+        do l = 1, size(cfg%delta)
+          do tr = cfg%tr_step, cfg%tr_max, cfg%tr_step
+            call echo_imperfect(ii, cfg%delta(l), rv, rh, tr, f_tr, f_end, w)
+            write(uu, '(i0,1x,es23.15e3,1x,i0,3(1x,es23.15e3))') l, cfg%delta(l), tr, f_tr, f_end, w
+          end do
+          write(uu, '(a)') ''
+        end do
+        close(uu)
+        write(*, '(a)') prog//': impurity t_r scan -> '//trim(cfg%out_dir)//'/'//trim(names(ii))// &
+          '/impurity_tr_scan.dat'
+      end if
+    end do
+  end subroutine impurity
+
+  ! tr forward and tr backward steps of state i with imperfection amplitude d, no flip.
+  subroutine echo_imperfect(i, d, rv, rh, tr, f_tr, f_end, w)
+    integer, intent(in) :: i, tr
+    real(wp), intent(in) :: d, rv(:,:), rh(:)
+    real(wp), intent(out) :: f_tr, f_end, w
+    complex(wp), allocatable :: psi0(:), psi(:)
+    real(wp), allocatable :: e(:)
+    integer :: t
+
+    e = zz_energies(cfg%n_q, 0.25_wp + d*rv)
+    psi0 = product_coherent_state(cfg%n_q, theta(sel(i)), phi(sel(i)))
+    psi = psi0
+    do t = 1, tr
+      call forward_step(psi, cfg%n_q, cfg%h, eps, e, d*rh)
+    end do
+    f_tr = fidelity(psi0, psi)
+    do t = 1, tr
+      call backward_step(psi, cfg%n_q, cfg%h, eps, e, d*rh)
+    end do
+    f_end = fidelity(psi0, psi)
+    w = sum(abs(dicke_amplitudes(psi, cfg%n_q))**2)
+  end subroutine echo_imperfect
 
   ! scan.dat (all grid points), selected.dat, and <name>/scan_series.dat.
   subroutine write_scan()
