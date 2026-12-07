@@ -195,10 +195,11 @@ def echo_fidelity():
 LOG_DECADES = 6
 
 
-def echo_husimi(log=False, runs=None, name="echo_husimi"):
+def echo_husimi(log=False, runs=None, name="echo_husimi", compact=False):
     """Fig. [fig:husimi] (linear color) or [fig:husimi-log] (log color, LOG_DECADES decades below each row's maximum):
     Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r.
-    runs: (directory, row title) per row; default: the butterfly echo of both states."""
+    runs: (directory, row title) per row; default: the butterfly echo of both states.
+    compact: time only above the top row, row title in the y label, instead of a title on every panel."""
     if runs is None:
         runs = [(f"{run}/chain", label) for run, label, _ in STATES]
     blocks, titles = [], None
@@ -220,7 +221,12 @@ def echo_husimi(log=False, runs=None, name="echo_husimi"):
                                shading="nearest", cmap="viridis", norm=norm, rasterized=True)
             phase_axes(ax)
             # ax.plot(SEL[STATES[r][0]][2], SEL[STATES[r][0]][3], "+", color="w", ms=9, mew=1.2)
-            ax.set_title(f"{runs[r][1]}, {titles[c]}", fontsize=9)
+            if not compact:
+                ax.set_title(f"{runs[r][1]}, {titles[c]}", fontsize=9)
+            elif r == 0:
+                ax.set_title(titles[c], fontsize=10)
+            if compact and c == 0:
+                ax.set_ylabel(runs[r][1] + "\n" + ax.get_ylabel(), fontsize=9)
             ax.label_outer()
         fig.colorbar(im, ax=axes[r, :].tolist(), pad=0.01, label="$Q$")
     fig.savefig(FIG_DIR / (f"{name}_log.pdf" if log else f"{name}.pdf"), dpi=150)
@@ -289,7 +295,7 @@ def imp_husimi(log=False):
     """Figs. [fig:imp-husimi], [fig:imp-husimi-log]: Husimi snapshots of the imperfect echoes, one row per state and delta."""
     runs = [(f"{run}/impurity_{l + 1}", f"{label}, " + delta_label(d))
             for run, label, _ in STATES for l, d in enumerate(deltas())]
-    echo_husimi(log=log, runs=runs, name="imp_husimi")
+    echo_husimi(log=log, runs=runs, name="imp_husimi", compact=True)
 
 
 def imp_scans():
