@@ -299,8 +299,8 @@ def imp_scans():
         path = DATA_DIR / run / "delta_scan.dat"
         if int(CFG["n_dscan"]) >= 2 and path.exists():
             v = load(f"{run}/delta_scan.dat")
-            axes[0].loglog(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
-            axes[0].loglog(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
+            axes[0].semilogx(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
+            axes[0].semilogx(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
         path = DATA_DIR / run / "impurity_tr_scan.dat"
         if int(CFG["tr_step"]) > 0 and path.exists():
             v = load(f"{run}/impurity_tr_scan.dat")
@@ -312,7 +312,7 @@ def imp_scans():
         axes[0].axvline(d, color="0.6", ls=":", lw=0.8)
     axes[0].set_xlabel(r"$\delta$")
     axes[0].set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
-    axes[0].set_ylim(1e-6, 2)
+    axes[0].set_ylim(0, 1.05)
     axes[0].set_title(f"(a) $t_r = {T_R}$")
     axes[0].legend(fontsize=7, loc="lower left")
     axes[1].set_xlabel("$t_r$ (kicks)")
