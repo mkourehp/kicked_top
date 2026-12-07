@@ -77,7 +77,9 @@ contains
     sig_a = obs(9 + (a - 1)*cfg%n_q + cfg%i_flip, cfg%t_r)
     ! The predictions assume exact reversal, which static imperfections break: report NaN then.
     pred = [c2 + s2*sig_a**2, c2 + s2*obs(5 + a, cfg%t_r)/j**2]
-    if (present(mu)) pred = ieee_value(1.0_wp, ieee_quiet_nan)
+    if (present(mu)) then
+      if (any(mu /= 0.0_wp)) pred = ieee_value(1.0_wp, ieee_quiet_nan)
+    end if
 
     call make_dir(dir)
     call write_chain(cfg, h, dir, obs)
