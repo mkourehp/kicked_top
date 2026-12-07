@@ -482,7 +482,7 @@ zeros of $Q$.
 
 Here the echo has no rotation. Instead the chain has the static impurity of \cref{eq:imp} with strength $\delta$, and the
 backward steps use \cref{eq:Urimp}. We first tried $\delta=10^{-6}$, $10^{-4}$, $10^{-2}$. For $10^{-6}$ and $10^{-4}$ both
-states return almost perfectly, $F(2t_r)>0.999$ (\cref{fig:imp-scans}a), so these two values show the same behavior. We
+states return almost perfectly, $F(2t_r)>0.999$ ($\delta=10^{-4}$ is the left edge of \cref{fig:imp-scans}a), so these two values show the same behavior. We
 therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small, medium and large impurity. Between them $\delta$ grows by a factor of four.
 
 \begin{figure*}
@@ -568,7 +568,7 @@ the sphere.
 
 \Cref{fig:imp-scans} shows how the echo depends on $\delta$ and on $t_r$:
 \begin{itemize}
-  \item For $\delta\le10^{-4}$ both states return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$
+  \item For $\delta\le10^{-4}$ (left edge of panel a) both states return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$
         for the sea state and near $\delta=1.6\times10^{-2}$ for the island state, about four times larger. For
         $\delta\ge3\times10^{-2}$ neither state returns.
   \item For the island state $F(2t_r)$ changes slowly with $t_r$: from $t_r=5$ to $40$ it goes from $1.00$ to $0.98$
