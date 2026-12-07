@@ -95,7 +95,7 @@ def phase_axes(ax, labels=True):
     ax.set_xticks([-np.pi, -np.pi / 2, 0, np.pi / 2, np.pi], [r"$-\pi$", r"$-\pi/2$", "0", r"$\pi/2$", r"$\pi$"])
     if labels:
         ax.set_xlabel(r"$\phi$ (rad)")
-        ax.set_ylabel(r"$Z=\cos\theta$")
+        ax.set_ylabel(r"$S^z_{\rm cl}=\cos\theta$")
 
 
 def mark(ax, size=11):
@@ -314,6 +314,7 @@ def imp_scans():
                                  label=f"{label}, {delta_label(d)}")
     for d in deltas():
         axes[0].axvline(d, color="0.6", ls=":", lw=0.8)
+    axes[0].set_xlim(1e-4, 1e-1)
     axes[0].set_xlabel(r"$\delta$")
     axes[0].set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
     axes[0].set_ylim(0, 1.05)

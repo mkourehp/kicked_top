@@ -37,7 +37,8 @@
 We use three versions of the kicked top: a classical spin, a quantum spin $j$, and a chain of $n_q$ qubits. Variables
 of the three models carry the subscripts cl, qm and qubit. Time $t$ is measured in kicks, $t=0,1,2,\dots$, and
 $\hbar=1$. In all three models the Hamiltonian has the same two terms: a torsion $\propto (S^z)^2$ that acts all the
-time, and a rotation about $x$ that acts as a short kick at every integer time.
+time, and a rotation about $x$ that acts as a short kick at every integer time. The kicks are written with the Dirac
+delta function $\delta(t-n)$, with $n$ running over all integers.
 
 \subsection{Classical top}\label{sec:cl}
 
@@ -197,7 +198,8 @@ kicks. After $t_E$ the state no longer follows a classical trajectory.
 
 \subsection{Selection of the two initial states}\label{sec:scan}
 
-We scan the coherent states $|\theta_0,\phi_0\rangle$ on a grid of $\num{NthetaScan}\times\num{NphiScan}$
+A candidate initial state is the coherent state $|\theta_0,\phi_0\rangle$ that points in the initial direction
+$(\theta_0,\phi_0)$. We scan these states on a grid of $\num{NthetaScan}\times\num{NphiScan}$
 ($\num{Ngrid}$) points that are equally spaced in $\phi_0$ and in $\cos\theta_0$, so that each point represents the same
 area of the sphere. For each point
 % (program \texttt{kicked\_top\_scan})
@@ -224,7 +226,8 @@ $t_{\rm scan}$ is much longer than $t_E$ of the sea state.
 
 \subsection{Butterfly echo}\label{sec:echo}
 
-Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved:
+Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
+for $t_r$ steps forward and $t_r$ steps backward; $t_r$ is the reversal time:
 % with \texttt{src/combined/chain\_run\_mod.f90}
 \begin{enumerate}
   \item forward: $t_r$ steps $U_\qb$;
@@ -267,8 +270,9 @@ the kicks of the qubit chain,
 \begin{equation}\label{eq:imp}
   J_{il} = \frac14 + \delta\,r_{il},\qquad h_i = h + \delta\,r_i .
 \end{equation}
-$\delta$ is the impurity strength. The numbers $r_{il}=r_{li}$ ($i\neq l$) and $r_i$ are random and uniform in
-$[-1/2,1/2]$. They are drawn once and kept the same for all $\delta$, for both states, and for the forward and the
+$\delta$ is the impurity strength (not to be confused with the Dirac delta $\delta(t-n)$), and $h_i$ is the kick angle of
+qubit $i$. The numbers $r_{il}=r_{li}$ ($i\neq l$) and $r_i$ are random and uniform in $[-1/2,1/2]$; $r_{ii}=0$, since
+$J_{ii}$ only adds a global phase ($(\sigma^z_i)^2=1$). They are drawn once and kept the same for all $\delta$, for both states, and for the forward and the
 backward steps. Qubit $i$ is kicked by $e^{-i h_i\sigma^x_i/2}$, so the Hamiltonian is
 \begin{equation}\label{eq:Himp}
   H^\delta_\qb(t) = \varepsilon\sum_{i,l}J_{il}\,\sigma_i^z\sigma_l^z
