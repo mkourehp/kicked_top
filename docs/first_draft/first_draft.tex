@@ -151,17 +151,15 @@ state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
         These symmetric states form a spin $j=n_q/2$, and on them $U_\qb=U_\qm$. The coherent state
         $|\theta,\phi\rangle$ is the product state with every qubit pointing along $(\theta,\phi)$.
   \item $H_\qm=j\,H_\cl$ with $\bm S_\cl\to\bm S_\qm/j$; the classical top is the limit $j\to\infty$.
+  \item Time reversal of the qubit chain:
+        The eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are integers or integers plus $1/4$ (for odd
+        $n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a global phase. The backward step
+        \begin{equation}\label{eq:Ur}
+          U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
+        \end{equation}
+        undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
+        ($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
 \end{itemize}
-The kick convention is the same in all three: a rotation by $h$ about $x$, followed by the torsion.
-
-\paragraph{Time reversal of the qubit chain.}
-The eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are integers or integers plus $1/4$ (for odd
-$n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a global phase. The backward step
-\begin{equation}\label{eq:Ur}
-  U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
-\end{equation}
-undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
-($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
 
 %=====================================================================
 \section{Methods}\label{sec:methods}
