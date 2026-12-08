@@ -12,7 +12,7 @@
 % Figure, or a framed placeholder if the file does not exist yet.
 \newcommand{\figorph}[2][\columnwidth]{%
   \IfFileExists{#2}{\includegraphics[width=#1]{#2}}%
-  {\fbox{\parbox[c][0.5#1][c]{0.95#1}{\centering\PH{figure #2}}}}}
+  {\fbox{\parbox[c][\dimexpr(#1)/2\relax][c]{\dimexpr(#1)*95/100\relax}{\centering\PH{figure \detokenize{#2}}}}}}
 
 % Numbers from the simulation data, written by figures/plot_first_draft.py
 % (make doc first_draft compute). A missing number is shown as a red placeholder.
