@@ -2,8 +2,8 @@
 ! kicked_top_combined (make combined) and kicked_top_spin_chain (make spin_chain):
 ! t_r forward steps U, then (with butterfly_effect) a rotation of qubit i_flip
 ! about a = flip_axis by flip_angle (pi = flip sigma^a), then t_r backward
-! steps (coupling 2 pi - eps, kick -h). Optional mu: static kick imperfections (chain_floquet_mod);
-! imperfect couplings enter through e_zz.
+! steps (coupling 2 pi - eps, kick -h). The static impurity e_imp, eta is the same in both legs;
+! couplings scaled with eps (as in kicked_top_scan) can also enter through e_zz.
 ! Writes the files of combined_io_mod in dir.
 module chain_run_mod
   use kinds_mod, only: wp
@@ -23,15 +23,16 @@ contains
 
   ! Forward evolution for t_r steps, then (after the optional flip) backward evolution for t_r steps.
   ! obs(:, t_r) and the Husimi snapshot at t_r are taken before the flip.
-  subroutine run_chain(cfg, h, theta0, phi0, e_zz, hus_theta, hus_phi, dir, prog, mu)
+  subroutine run_chain(cfg, h, theta0, phi0, e_zz, e_imp, eta, hus_theta, hus_phi, dir, prog)
     type(rconfig_t), intent(in) :: cfg
     real(wp), intent(in) :: h
     real(wp), intent(in) :: theta0, phi0      ! direction of the initial polarisation
     real(wp), intent(in) :: e_zz(0:)          ! diagonal of H_zz
+    real(wp), intent(in) :: e_imp(0:)         ! diagonal of the static zz impurity H_xi
+    real(wp), intent(in) :: eta(:)            ! static kick impurity per qubit
     real(wp), intent(in) :: hus_theta(:), hus_phi(:)
     character(len=*), intent(in) :: dir
     character(len=*), intent(in) :: prog      ! program name for the progress line
-    real(wp), intent(in), optional :: mu(:)   ! kick imperfections of the qubits
     complex(wp), allocatable :: psi0(:), psi(:)
     real(wp), allocatable :: obs(:,:), q(:,:)
     real(wp) :: sig(3, cfg%n_q), j, sym_dev, sym_end, c2, s2, sig_a, pred(2)
@@ -45,9 +46,9 @@ contains
     sym_dev = 0.0_wp
 
     do t = 0, 2*cfg%t_r
-      if (t >= 1 .and. t <= cfg%t_r) call forward_step(psi, cfg%n_q, h, cfg%eps, e_zz, mu)
+      if (t >= 1 .and. t <= cfg%t_r) call forward_step(psi, cfg%n_q, h, cfg%eps, e_zz, e_imp, eta)
       if (t == cfg%t_r + 1 .and. cfg%butterfly_effect) call rotate_qubit(psi, cfg%i_flip, cfg%flip_axis, cfg%flip_angle)
-      if (t > cfg%t_r) call backward_step(psi, cfg%n_q, h, cfg%eps, e_zz, mu)
+      if (t > cfg%t_r) call backward_step(psi, cfg%n_q, h, cfg%eps, e_zz, e_imp, eta)
 
       sig = site_spins(psi, cfg%n_q)
       obs(1, t) = fidelity(psi0, psi)
@@ -77,9 +78,7 @@ contains
     sig_a = obs(9 + (a - 1)*cfg%n_q + cfg%i_flip, cfg%t_r)
     ! The predictions assume exact reversal, which static imperfections break: report NaN then.
     pred = [c2 + s2*sig_a**2, c2 + s2*obs(5 + a, cfg%t_r)/j**2]
-    if (present(mu)) then
-      if (any(mu /= 0.0_wp)) pred = ieee_value(1.0_wp, ieee_quiet_nan)
-    end if
+    if (any(eta /= 0.0_wp) .or. any(e_imp /= 0.0_wp)) pred = ieee_value(1.0_wp, ieee_quiet_nan)
 
     call make_dir(dir)
     call write_chain(cfg, h, dir, obs)

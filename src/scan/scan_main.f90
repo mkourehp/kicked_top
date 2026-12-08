@@ -35,7 +35,7 @@ program scan_main
   type(rconfig_t) :: r
   character(len=256) :: path
   real(wp), allocatable :: theta(:), phi(:), s0(:,:), lam(:), stats(:,:), orbit(:,:,:), e_zz(:)
-  real(wp), allocatable :: hus_theta(:), hus_phi(:), f(:), pr(:), mu(:)
+  real(wp), allocatable :: hus_theta(:), hus_phi(:), f(:), pr(:), mu(:), e0(:), eta0(:)
   complex(wp), allocatable :: v(:,:), u(:,:)
   real(wp) :: j, eps
   integer :: sel(2), ic, n, i
@@ -119,6 +119,13 @@ program scan_main
   allocate(hus_theta(cfg%hus_n_theta*cfg%hus_n_phi), hus_phi(cfg%hus_n_theta*cfg%hus_n_phi))
   call equal_area_grid(cfg%hus_n_theta, cfg%hus_n_phi, hus_theta, hus_phi)
   e_zz = zz_energies(cfg%n_q, uniform_coupling(cfg%n_q))
+  ! No impurity of chain_floquet_mod: the imperfections of impurity() enter through e and eta.
+  allocate(e0(0:size(e_zz) - 1), eta0(cfg%n_q))
+  e0 = 0.0_wp
+  eta0 = 0.0_wp
+  r%deltaz = 0.0_wp
+  r%deltax = 0.0_wp
+  r%imp_seed = 12345
   r%n_q = cfg%n_q
   r%eps = eps
   r%h = [cfg%h]
@@ -139,10 +146,10 @@ program scan_main
     r%theta0 = theta(sel(i))
     r%phi0 = phi(sel(i))
     r%butterfly_effect = .true.
-    call run_chain(r, cfg%h, r%theta0, r%phi0, e_zz, hus_theta, hus_phi, &
+    call run_chain(r, cfg%h, r%theta0, r%phi0, e_zz, e0, eta0, hus_theta, hus_phi, &
                    trim(cfg%out_dir)//'/'//trim(names(i))//'/chain', prog)
     r%butterfly_effect = .false.
-    call run_chain(r, cfg%h, r%theta0, r%phi0, e_zz, hus_theta, hus_phi, &
+    call run_chain(r, cfg%h, r%theta0, r%phi0, e_zz, e0, eta0, hus_theta, hus_phi, &
                    trim(cfg%out_dir)//'/'//trim(names(i))//'/chain_no_flip', prog)
     if (cfg%n_angle >= 2) call flip_scan(i)
     if (cfg%tr_step > 0) call tr_scan(i)
@@ -199,8 +206,8 @@ contains
       do l = 1, size(cfg%delta)
         e = zz_energies(cfg%n_q, 0.25_wp + cfg%delta(l)*rv)
         write(buf, '(i0)') l
-        call run_chain(r, cfg%h, theta(sel(ii)), phi(sel(ii)), e, hus_theta, hus_phi, &
-                       trim(cfg%out_dir)//'/'//trim(names(ii))//'/impurity_'//trim(buf), prog, cfg%delta(l)*rh)
+        call run_chain(r, cfg%h, theta(sel(ii)), phi(sel(ii)), e, e0, cfg%delta(l)*rh, hus_theta, hus_phi, &
+                       trim(cfg%out_dir)//'/'//trim(names(ii))//'/impurity_'//trim(buf), prog)
       end do
 
       if (cfg%n_dscan >= 2) then
@@ -249,11 +256,11 @@ contains
     psi0 = product_coherent_state(cfg%n_q, theta(sel(i)), phi(sel(i)))
     psi = psi0
     do t = 1, tr
-      call forward_step(psi, cfg%n_q, cfg%h, eps, e, d*rh)
+      call forward_step(psi, cfg%n_q, cfg%h, eps, e, e0, d*rh)
     end do
     f_tr = fidelity(psi0, psi)
     do t = 1, tr
-      call backward_step(psi, cfg%n_q, cfg%h, eps, e, d*rh)
+      call backward_step(psi, cfg%n_q, cfg%h, eps, e, e0, d*rh)
     end do
     f_end = fidelity(psi0, psi)
     w = sum(abs(dicke_amplitudes(psi, cfg%n_q))**2)
@@ -312,7 +319,7 @@ contains
     psi0 = product_coherent_state(cfg%n_q, theta(sel(i)), phi(sel(i)))
     psi_tr = psi0
     do t = 1, cfg%t_r
-      call forward_step(psi_tr, cfg%n_q, cfg%h, eps, e_zz)
+      call forward_step(psi_tr, cfg%n_q, cfg%h, eps, e_zz, e0, eta0)
     end do
     sig = site_spins(psi_tr, cfg%n_q)
     open(newunit=uu, file=trim(cfg%out_dir)//'/'//trim(names(i))//'/flip_scan.dat', status='replace', action='write')
@@ -324,7 +331,7 @@ contains
         psi = psi_tr
         call rotate_qubit(psi, cfg%i_flip, 'xyz'(a:a), ang)
         do t = 1, cfg%t_r
-          call backward_step(psi, cfg%n_q, cfg%h, eps, e_zz)
+          call backward_step(psi, cfg%n_q, cfg%h, eps, e_zz, e0, eta0)
         end do
         write(uu, '(a,4(1x,es23.15e3))') 'xyz'(a:a), ang, fidelity(psi0, psi), &
           cos(0.5_wp*ang)**2 + sin(0.5_wp*ang)**2*sig(a, cfg%i_flip)**2, sum(abs(dicke_amplitudes(psi, cfg%n_q))**2)
@@ -353,14 +360,14 @@ contains
     t = 0
     do tr = cfg%tr_step, cfg%tr_max, cfg%tr_step
       do while (t < tr)
-        call forward_step(psi_fw, cfg%n_q, cfg%h, eps, e_zz)
+        call forward_step(psi_fw, cfg%n_q, cfg%h, eps, e_zz, e0, eta0)
         t = t + 1
       end do
       sig = site_spins(psi_fw, cfg%n_q)
       psi = psi_fw
       call rotate_qubit(psi, cfg%i_flip, cfg%flip_axis, ang)
       do t = 1, tr
-        call backward_step(psi, cfg%n_q, cfg%h, eps, e_zz)
+        call backward_step(psi, cfg%n_q, cfg%h, eps, e_zz, e0, eta0)
       end do
       t = tr
       write(uu, '(i0,4(1x,es23.15e3))') tr, fidelity(psi0, psi_fw), fidelity(psi0, psi), &
