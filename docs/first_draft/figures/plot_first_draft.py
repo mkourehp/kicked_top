@@ -307,19 +307,18 @@ def imp_husimi(log=False):
 
 
 def imp_scans():
-    """Fig. [fig:imp-scans]: F(2t_r) and w_S(2t_r) versus delta."""
+    """Fig. [fig:imp-scans]: F(2t_r) versus delta."""
     fig, ax = plt.subplots(figsize=(5, 3.3))
     for run, label, color in STATES:
         path = DATA_DIR / run / "delta_scan.dat"
         if int(CFG["n_dscan"]) >= 2 and path.exists():
             v = load(f"{run}/delta_scan.dat")
-            ax.semilogx(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
-            ax.semilogx(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
+            ax.semilogx(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=label)
     for d in deltas():
         ax.axvline(d, color="0.6", ls=":", lw=0.8)
     ax.set_xlim(1e-4, 1e-1)
     ax.set_xlabel(r"$\delta$")
-    ax.set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
+    ax.set_ylabel("$F(2t_r)$")
     ax.set_ylim(0, 1.05)
     ax.set_title(f"$t_r = {T_R}$")
     ax.legend(fontsize=7, loc="lower left")
