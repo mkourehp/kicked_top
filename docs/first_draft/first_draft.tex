@@ -229,19 +229,21 @@ for $t_r$ steps forward and $t_r$ steps backward; $t_r$ is the reversal time:
 % with \texttt{src/combined/chain\_run\_mod.f90}
 \begin{enumerate}
   \item forward: $t_r$ steps $U_\qb$;
-  \item at $t=t_r$: rotate qubit $i_{\rm flip}$ about the axis $a\in\{x,y,z\}$ by the angle $\vartheta$,
+  \item at $t=t_r$: rotate qubit $i_{\rm flip}$ by the angle $\eta$ about the $x$, $y$ or $z$ axis. For the $y$ axis,
         \begin{equation}\label{eq:R}
-          R = e^{-i\vartheta\sigma^a_{i_{\rm flip}}/2};
+          R = e^{-i\eta\sigma^y_{i_{\rm flip}}/2},
         \end{equation}
+        and for the $x$ or $z$ axis $\sigma^y$ is replaced by $\sigma^x$ or $\sigma^z$;
   \item backward: $t_r$ steps $U_r$.
 \end{enumerate}
 Without the rotation the state returns exactly, $F(2t_r)=1$. With it, \cref{eq:Ur} gives
 \begin{equation}\label{eq:Fecho}
   F(2t_r) = |\langle\psi(t_r)|R|\psi(t_r)\rangle|^2
-  = \cos^2\frac\vartheta2 + \sin^2\frac\vartheta2\,\langle\sigma^a_{i_{\rm flip}}\rangle^2 ,
+  = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\langle\sigma^y_{i_{\rm flip}}\rangle^2 ,
 \end{equation}
-with $\langle\sigma^a_{i_{\rm flip}}\rangle$ the spin of the rotated qubit along $a$ at $t_r$. So for $\vartheta=\pi$ the
-echo is large if the qubit still points along $\pm a$ at $t_r$, and small if it does not.
+with $\langle\sigma^y_{i_{\rm flip}}\rangle$ the spin of the rotated qubit along $y$ at $t_r$ (for the $x$ or $z$ axis,
+$\sigma^x$ or $\sigma^z$). So for $\eta=\pi$ the echo is large if the qubit still points along $\pm y$ at $t_r$, and small
+if it does not.
 
 The rotation acts on one qubit only, so the state is no longer symmetric under exchange of qubits. We record the
 weight of its symmetric part,
@@ -254,12 +256,12 @@ the norm of $Q$, $\frac{2j+1}{4\pi}\int Q\,d\Omega$.
 The backward steps do not
 change $w_S$. Its value after the rotation is
 \begin{equation}\label{eq:wSpred}
-  w_S = \cos^2\frac\vartheta2 + \sin^2\frac\vartheta2\,\frac{\langle (S^a_\qb)^2\rangle}{j^2},
+  w_S = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\frac{\langle (S^y_\qb)^2\rangle}{j^2},
 \end{equation}
-with $\langle (S^a_\qb)^2\rangle$ taken at $t_r$.
+with $\langle (S^y_\qb)^2\rangle$ taken at $t_r$ (for the $x$ or $z$ axis, $S^x_\qb$ or $S^z_\qb$).
 
 We record $F(t)$ for $0\le t\le2t_r$ and $Q$ at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$. We also run each echo without the
-rotation, and scan $\vartheta$ and $a$ at fixed $t_r$, and $t_r$ at fixed $\vartheta$ and $a$.
+rotation, and scan $\eta$ at fixed $t_r$ for rotations about $x$, $y$ and $z$.
 
 \subsection{Impurity}\label{sec:imp}
 
@@ -286,12 +288,12 @@ $2\pi-\varepsilon$ in the backward step and $\varepsilon$ in the forward step. S
 $F(2t_r)<1$. The errors differ from qubit to qubit, so the state also leaves the symmetric states, $w_S<1$.
 
 We record the same quantities as for the butterfly echo: $F(t)$ for $0\le t\le2t_r$, $Q$ at
-$t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$, and $w_S(2t_r)$. We also scan $\delta$ at fixed $t_r$, and $t_r$ at fixed $\delta$.
+$t=0,\ t_r,\ 2t_r$, and $w_S(2t_r)$. We also scan $\delta$ at fixed $t_r$.
 
 \subsection{Parameters}\label{sec:params}
 
 $h=\num{Hval}$, $k=\num{Kval}$, $n_q=\num{NqVal}$ ($j=\num{Jval}$, $\varepsilon=k/n_q=\num{EpsVal}$), $t_r=\num{Tr}$,
-$i_{\rm flip}=\num{Iflip}$, $a=\num{FlipAxis}$, $\vartheta=\pi$. At $h=\pi/2$ and $k=2.4$ no coherent state stays in an
+$i_{\rm flip}=\num{Iflip}$, rotation about the $\num{FlipAxis}$ axis, $\eta=\pi$. At $h=\pi/2$ and $k=2.4$ no coherent state stays in an
 island at this $j$ (the best one reaches $F_{\rm late}\approx0.38$). At $h=\num{Hval}$ the islands are large enough to
 hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere. Impurity:
 $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ (small, medium, large; see \cref{sec:res-imp}), one realization of
@@ -380,7 +382,7 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
   \figorph[0.9\textwidth]{figures/echo_fidelity.pdf}
   \caption{Butterfly echo on the qubit chain, $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$
   ($k=\num{Kval}$), $J_{il}=1/4$: fidelity $F(t)$ versus time $t$ (kicks). $t_r=\num{Tr}$ forward steps (until the
-  dotted vertical line), rotation of qubit $i_{\rm flip}=\num{Iflip}$ about $a=\num{FlipAxis}$ by $\vartheta=\pi$, then
+  dotted vertical line), rotation of qubit $i_{\rm flip}=\num{Iflip}$ about the $\num{FlipAxis}$ axis by $\eta=\pi$, then
   $t_r$ backward steps. Circles: with the rotation; dashed: without it. Blue: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$.
   Horizontal dotted line: $1/(2j+1)$. (a)~Linear, (b)~logarithmic scale.}
@@ -392,7 +394,7 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
   \figorph[\textwidth]{figures/echo_husimi.pdf}
   \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$
   ($t_r=\num{Tr}$ kicks) for the echo of \cref{fig:echo}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$,
-  qubit $i_{\rm flip}=\num{Iflip}$ rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
+  qubit $i_{\rm flip}=\num{Iflip}$ rotated about the $\num{FlipAxis}$ axis by $\eta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
   $\cos\theta$; color: $Q$, same scale in each row. After the rotation the symmetric part has weight $w_S<1$, so $Q$ is
@@ -406,7 +408,7 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
   \caption{Same as \cref{fig:husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in each row
   (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
   $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit $i_{\rm flip}=\num{Iflip}$
-  rotated about $a=\num{FlipAxis}$ by $\vartheta=\pi$ at $t_r$. Top: island state
+  rotated about the $\num{FlipAxis}$ axis by $\eta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
   $\cos\theta$.}
@@ -415,7 +417,7 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
 
 \begin{table}
 \caption{Butterfly echo on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$, qubit $\num{Iflip}$ rotated about
-$a=\num{FlipAxis}$ by $\vartheta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
+the $\num{FlipAxis}$ axis by $\eta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
 \label{tab:echo}
 \begin{ruledtabular}
 \begin{tabular}{lcc}
@@ -438,7 +440,7 @@ $10^{-11}$. With the rotation:
         until $2t_r$: $F(2t_r)=\num{IslandFecho}$;
   \item the sea state has $F$ near $1/(2j+1)$ already at $t_r$ and does not come back: $F(2t_r)=\num{SeaFecho}$.
 \end{itemize}
-Both values agree with \cref{eq:Fecho}. The island echo is not close to one, because for $\vartheta=\pi$ it is
+Both values agree with \cref{eq:Fecho}. The island echo is not close to one, because for $\eta=\pi$ it is
 $\langle\sigma^y_1\rangle^2$ at $t_r$, which depends on where the island state points at that time.
 
 The Husimi snapshots (\cref{fig:husimi}) show the same contrast. The island state stays a compact spot during the forward
@@ -454,33 +456,25 @@ zeros of $Q$.
 
 \begin{figure*}
   \centering
-  \figorph[0.9\textwidth]{figures/echo_scans.pdf}
+  \figorph[0.55\textwidth]{figures/echo_scans.pdf}
   \caption{Echo $F(2t_r)$ on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, rotated qubit
   $i_{\rm flip}=\num{Iflip}$). Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$;
-  red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~$F(2t_r)$ versus rotation angle $\vartheta$ (rad) for the
-  axes $a=x$ (circles), $y$ (squares), $z$ (triangles) at $t_r=\num{Tr}$ kicks; lines: \cref{eq:Fecho}. (b)~$F(2t_r)$
-  (circles, solid) and $w_S(2t_r)$ (squares, dashed) versus $t_r$ (kicks) for $\vartheta=\pi$, $a=\num{FlipAxis}$;
-  logarithmic vertical axis.}
+  red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. $F(2t_r)$ versus rotation angle $\eta$ (rad) for rotations
+  about $x$ (circles), $y$ (squares) and $z$ (triangles) at $t_r=\num{Tr}$ kicks; lines: \cref{eq:Fecho}.}
   \label{fig:echo-scans}
 \end{figure*}
 
-\Cref{fig:echo-scans} shows how the echo depends on the rotation and on $t_r$:
-\begin{itemize}
-  \item $F(2t_r)$ decreases from one at $\vartheta=0$ to its smallest value at $\vartheta=\pi$, as in \cref{eq:Fecho}.
-        At $\vartheta=\pi$ the island state gives $0.16$, $0.26$ and $0.51$ for $a=x$, $y$, $z$. The sea state gives
-        $3\times10^{-3}$ and $2\times10^{-4}$ for $a=y$ and $z$, but $0.24$ for $a=x$, where qubit 1 happens to point
-        mostly along $x$ at $t_r=\num{Tr}$.
-  \item For $a=y$, the island echo is between $0.21$ and $0.27$ for all $t_r$ from $5$ to $40$. The sea echo is $0.11$
-        at $t_r=5$, which is shorter than $t_E$, and between $2\times10^{-3}$ and $2\times10^{-2}$ for $t_r\ge10$.
-  \item $w_S(2t_r)$ is between $0.25$ and $0.47$ for both states and all $t_r$.
-\end{itemize}
+\Cref{fig:echo-scans} shows how the echo depends on the rotation. $F(2t_r)$ decreases from one at $\eta=0$ to its
+smallest value at $\eta=\pi$, as in \cref{eq:Fecho}. At $\eta=\pi$ the island state gives $0.16$, $0.26$ and $0.51$ for
+rotations about $x$, $y$ and $z$. The sea state gives $3\times10^{-3}$ and $2\times10^{-4}$ for rotations about $y$ and
+$z$, but $0.24$ for the rotation about $x$, because qubit 1 happens to point mostly along $x$ at $t_r=\num{Tr}$.
 
 \clearpage
 \subsection{Impurity}\label{sec:res-imp}
 
 Here the echo has no rotation. Instead the chain has the static impurity of \cref{eq:imp} with strength $\delta$, and the
 backward steps use \cref{eq:Urimp}. We first tried $\delta=10^{-6}$, $10^{-4}$, $10^{-2}$. For $10^{-6}$ and $10^{-4}$ both
-states return almost perfectly, $F(2t_r)>0.999$ ($\delta=10^{-4}$ is the left edge of \cref{fig:imp-scans}a), so these two values show the same behavior. We
+states return almost perfectly, $F(2t_r)>0.999$ ($\delta=10^{-4}$ is the left edge of \cref{fig:imp-scans}), so these two values show the same behavior. We
 therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small, medium and large impurity. Between them $\delta$ grows by a factor of four.
 
 \begin{figure*}
@@ -496,23 +490,23 @@ therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small
 
 \begin{figure*}
   \centering
-  \figorph[\textwidth]{figures/imp_husimi.pdf}
-  \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$
-  ($t_r=\num{Tr}$ kicks) for the echo with an impurity of \cref{fig:imp}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), no rotation. Rows 1--3: island state
-  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$ with $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$; rows 4--6: sea state
-  $(\num{SeaThetaZero},\num{SeaPhiZero})$ with the same $\delta$. Horizontal axis: $\phi$ (rad); vertical axis:
+  \figorph[0.6\textwidth]{figures/imp_husimi.pdf}
+  \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r,\ 2t_r$
+  ($t_r=\num{Tr}$ kicks) for the echo with an impurity of \cref{fig:imp}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), no rotation.
+  Three pairs of rows, from top to bottom $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$. In each pair: top row island
+  state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$, bottom row sea state
+  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
   $\cos\theta$; color: $Q$, same scale in each row.}
   \label{fig:imp-husimi}
 \end{figure*}
 
 \begin{figure*}
   \centering
-  \figorph[\textwidth]{figures/imp_husimi_log.pdf}
+  \figorph[0.6\textwidth]{figures/imp_husimi_log.pdf}
   \caption{Same as \cref{fig:imp-husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in
   each row (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
-  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$ kicks, no rotation. Rows 1--3: island state
-  $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$ with $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$; rows 4--6: sea state
-  $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis: $\cos\theta$.}
+  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$ kicks, no rotation.
+  Rows as in \cref{fig:imp-husimi}: for each $\delta$ first the island state, then the sea state. Horizontal axis: $\phi$ (rad); vertical axis: $\cos\theta$.}
   \label{fig:imp-husimi-log}
 \end{figure*}
 
@@ -556,23 +550,16 @@ the sphere.
 
 \begin{figure*}
   \centering
-  \figorph[0.9\textwidth]{figures/imp_scans.pdf}
+  \figorph[0.55\textwidth]{figures/imp_scans.pdf}
   \caption{Echo with an impurity and without rotation on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$)), one fixed random realization of
-  $r_{il}$, $r_i$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. (a)~$F(2t_r)$ (circles, solid) and $w_S(2t_r)$ (squares, dashed) versus impurity strength
-  $\delta$ (logarithmic axis) at $t_r=\num{Tr}$ kicks; dotted vertical lines: $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$. (b)~$F(2t_r)$ versus $t_r$ (kicks) for
-  $\delta=\num{DeltaA}$ (solid), $\num{DeltaB}$ (dashed), $\num{DeltaC}$ (dotted); logarithmic vertical axis.}
+  $r_{il}$, $r_i$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. $F(2t_r)$ (circles, solid) and $w_S(2t_r)$ (squares, dashed) versus impurity strength
+  $\delta$ (logarithmic axis) at $t_r=\num{Tr}$ kicks; dotted vertical lines: $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$.}
   \label{fig:imp-scans}
 \end{figure*}
 
-\Cref{fig:imp-scans} shows how the echo depends on $\delta$ and on $t_r$:
-\begin{itemize}
-  \item For $\delta\le10^{-4}$ (left edge of panel a) both states return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$
-        for the sea state and near $\delta=1.6\times10^{-2}$ for the island state, about four times larger. For
-        $\delta\ge3\times10^{-2}$ neither state returns.
-  \item For the island state $F(2t_r)$ changes slowly with $t_r$: from $t_r=5$ to $40$ it goes from $1.00$ to $0.98$
-        ($\delta=\num{DeltaA}$), from $0.97$ to $0.87$ ($\num{DeltaB}$) and from $0.63$ to $0.44$ ($\num{DeltaC}$).
-  \item For the sea state $F(2t_r)$ falls faster: from $0.99$ to $0.93$ ($\delta=\num{DeltaA}$) and from $0.90$ to $0.29$
-        ($\num{DeltaB}$). For $\delta=\num{DeltaC}$ it is $0.16$ at $t_r=5$ and below $0.05$ for $t_r\ge10$.
-\end{itemize}
+\Cref{fig:imp-scans} shows how the echo depends on $\delta$. For $\delta\le10^{-4}$ (left edge of the plot) both states
+return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$ for the sea state and near
+$\delta=1.6\times10^{-2}$ for the island state, about four times larger. For $\delta\ge3\times10^{-2}$ neither state
+returns.
 
 \end{document}

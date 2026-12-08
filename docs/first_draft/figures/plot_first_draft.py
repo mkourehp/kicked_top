@@ -195,21 +195,34 @@ def echo_fidelity():
 LOG_DECADES = 6
 
 
-def echo_husimi(log=False, runs=None, name="echo_husimi"):
+def echo_husimi(log=False, runs=None, name="echo_husimi", times=None, group=0):
     """Fig. [fig:husimi] (linear color) or [fig:husimi-log] (log color, LOG_DECADES decades below each row's maximum):
     Husimi distribution of the symmetric part of the chain state at t = 0, t_r/2, t_r, 3t_r/2, 2t_r.
     runs: (directory, row title) per row; default: the butterfly echo of both states.
+    times: snapshot times to show (default: all). group > 0: a vertical gap after every group rows.
     Time above the top row, row title in the y label."""
     if runs is None:
         runs = [(f"{run}/chain", label) for run, label, _ in STATES]
     blocks, titles = [], None
     for run, _ in runs:
         d = load(f"{run}/husimi.dat")
-        ts = np.unique(d[:, 0]).astype(int)
+        ts = [t for t in np.unique(d[:, 0]).astype(int) if times is None or t in times]
         blocks.append([d[d[:, 0] == t] for t in ts])
         titles = [f"$t = {t}$" for t in ts]
-    fig, axes = plt.subplots(len(runs), len(titles), figsize=(3.0 * len(titles), 2.7 * len(runs)),
-                             sharex=True, sharey=True, squeeze=False)
+    n_gap = (len(runs) - 1) // group if group else 0
+    gap = 0.25
+    ratios, grid_row = [], []
+    for r in range(len(runs)):
+        if group and r > 0 and r % group == 0:
+            ratios.append(gap)
+        grid_row.append(len(ratios))
+        ratios.append(1.0)
+    fig = plt.figure(figsize=(3.0 * len(titles), 2.7 * (len(runs) + gap * n_gap)))
+    gs = fig.add_gridspec(len(ratios), len(titles), height_ratios=ratios, hspace=0.15 if group else None)
+    axes = np.empty((len(runs), len(titles)), dtype=object)
+    for r in range(len(runs)):
+        for c in range(len(titles)):
+            axes[r, c] = fig.add_subplot(gs[grid_row[r], c], sharex=axes[0, 0], sharey=axes[0, 0])
     for r, row in enumerate(blocks):
         vmax = max(b[:, 5].max() for b in row)
         for c, b in enumerate(row):
@@ -225,14 +238,19 @@ def echo_husimi(log=False, runs=None, name="echo_husimi"):
                 ax.set_title(titles[c], fontsize=10)
             if c == 0:
                 ax.set_ylabel(runs[r][1] + "\n" + ax.get_ylabel(), fontsize=9)
-            ax.label_outer()
+            else:
+                ax.set_ylabel("")
+                ax.tick_params(labelleft=False)
+            if r < len(runs) - 1:
+                ax.set_xlabel("")
+                ax.tick_params(labelbottom=False)
         fig.colorbar(im, ax=axes[r, :].tolist(), pad=0.01, label="$Q$")
     fig.savefig(FIG_DIR / (f"{name}_log.pdf" if log else f"{name}.pdf"), dpi=150)
 
 
 def echo_scans():
-    """Fig. [fig:echo-scans]: F(2t_r) versus flip angle and axis, and versus t_r."""
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    """Fig. [fig:echo-scans]: F(2t_r) versus flip angle, for rotations about x, y and z."""
+    fig, ax = plt.subplots(figsize=(5, 3.3))
     markers = {"x": "o", "y": "s", "z": "^"}
     for run, label, color in STATES:
         # Only scans enabled in the config (stale files of disabled scans are ignored).
@@ -241,24 +259,15 @@ def echo_scans():
             rows = [l.split() for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
             for a in "xyz":
                 v = np.array([[float(x) for x in r[1:]] for r in rows if r[0] == a])
-                axes[0].plot(v[:, 0], v[:, 1], markers[a], color=color, mfc="none", ms=5, label=f"{label}, $a={a}$")
-                axes[0].plot(v[:, 0], v[:, 2], "-", color=color, lw=0.6)
-        path = DATA_DIR / run / "tr_scan.dat"
-        v = load(f"{run}/tr_scan.dat") if int(CFG["tr_step"]) > 0 and path.exists() else np.empty((0, 0))
-        if v.size:
-            axes[1].semilogy(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
-            axes[1].semilogy(v[:, 0], v[:, 4], "s--", color=color, mfc="none", ms=3, lw=0.8,
-                             label=f"{label}, symmetric weight")
-    axes[0].set_xticks([0, np.pi / 4, np.pi / 2, 3 * np.pi / 4, np.pi],
-                       ["0", r"$\pi/4$", r"$\pi/2$", r"$3\pi/4$", r"$\pi$"])
-    axes[0].set_xlabel(r"flip angle $\vartheta$ (rad)")
-    axes[0].set_ylabel("$F(2t_r)$")
-    axes[0].set_ylim(0, 1.05)
-    axes[0].set_title(f"(a) $t_r = {T_R}$")
-    axes[0].legend(fontsize=6.5, ncol=2, loc="lower left")
-    axes[1].set_xlabel("$t_r$ (kicks)")
-    axes[1].set_title(r"(b) $\vartheta = \pi$, $a = " + CFG["flip_axis"] + "$")
-    axes[1].legend(fontsize=7, loc="lower right")
+                ax.plot(v[:, 0], v[:, 1], markers[a], color=color, mfc="none", ms=5, label=f"{label}, about ${a}$")
+                ax.plot(v[:, 0], v[:, 2], "-", color=color, lw=0.6)
+    ax.set_xticks([0, np.pi / 4, np.pi / 2, 3 * np.pi / 4, np.pi],
+                  ["0", r"$\pi/4$", r"$\pi/2$", r"$3\pi/4$", r"$\pi$"])
+    ax.set_xlabel(r"flip angle $\eta$ (rad)")
+    ax.set_ylabel("$F(2t_r)$")
+    ax.set_ylim(0, 1.05)
+    ax.set_title(f"$t_r = {T_R}$")
+    ax.legend(fontsize=6.5, ncol=2, loc="lower left")
     fig.savefig(FIG_DIR / "echo_scans.pdf", dpi=200)
 
 
@@ -290,40 +299,30 @@ def imp_fidelity():
 
 
 def imp_husimi(log=False):
-    """Figs. [fig:imp-husimi], [fig:imp-husimi-log]: Husimi snapshots of the imperfect echoes, one row per state and delta."""
+    """Figs. [fig:imp-husimi], [fig:imp-husimi-log]: Husimi snapshots of the imperfect echoes at t = 0, t_r, 2t_r;
+    for each delta first the island row, then the sea row."""
     runs = [(f"{run}/impurity_{l + 1}", f"{label}, " + delta_label(d))
-            for run, label, _ in STATES for l, d in enumerate(deltas())]
-    echo_husimi(log=log, runs=runs, name="imp_husimi")
+            for l, d in enumerate(deltas()) for run, label, _ in STATES]
+    echo_husimi(log=log, runs=runs, name="imp_husimi", times=(0, T_R, 2 * T_R), group=len(STATES))
 
 
 def imp_scans():
-    """Fig. [fig:imp-scans]: F(2t_r) and w_S(2t_r) versus delta, and F(2t_r) versus t_r for each delta."""
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    """Fig. [fig:imp-scans]: F(2t_r) and w_S(2t_r) versus delta."""
+    fig, ax = plt.subplots(figsize=(5, 3.3))
     for run, label, color in STATES:
         path = DATA_DIR / run / "delta_scan.dat"
         if int(CFG["n_dscan"]) >= 2 and path.exists():
             v = load(f"{run}/delta_scan.dat")
-            axes[0].semilogx(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
-            axes[0].semilogx(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
-        path = DATA_DIR / run / "impurity_tr_scan.dat"
-        if int(CFG["tr_step"]) > 0 and path.exists():
-            v = load(f"{run}/impurity_tr_scan.dat")
-            for l, d in enumerate(deltas()):
-                w = v[v[:, 0] == l + 1]
-                axes[1].semilogy(w[:, 2], w[:, 4], "o" + IMP_LINES[l % 3], color=color, ms=3, lw=1,
-                                 label=f"{label}, {delta_label(d)}")
+            ax.semilogx(v[:, 0], v[:, 2], "o-", color=color, ms=3, lw=1, label=f"{label}, $F(2t_r)$")
+            ax.semilogx(v[:, 0], v[:, 3], "s--", color=color, mfc="none", ms=3, lw=0.8, label=f"{label}, $w_S(2t_r)$")
     for d in deltas():
-        axes[0].axvline(d, color="0.6", ls=":", lw=0.8)
-    axes[0].set_xlim(1e-4, 1e-1)
-    axes[0].set_xlabel(r"$\delta$")
-    axes[0].set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
-    axes[0].set_ylim(0, 1.05)
-    axes[0].set_title(f"(a) $t_r = {T_R}$")
-    axes[0].legend(fontsize=7, loc="lower left")
-    axes[1].set_xlabel("$t_r$ (kicks)")
-    axes[1].set_ylabel("$F(2t_r)$")
-    axes[1].set_title(r"(b) $F(2t_r)$ versus $t_r$")
-    axes[1].legend(fontsize=6.5, ncol=2, loc="lower left")
+        ax.axvline(d, color="0.6", ls=":", lw=0.8)
+    ax.set_xlim(1e-4, 1e-1)
+    ax.set_xlabel(r"$\delta$")
+    ax.set_ylabel("$F(2t_r)$, $w_S(2t_r)$")
+    ax.set_ylim(0, 1.05)
+    ax.set_title(f"$t_r = {T_R}$")
+    ax.legend(fontsize=7, loc="lower left")
     fig.savefig(FIG_DIR / "imp_scans.pdf", dpi=200)
 
 
