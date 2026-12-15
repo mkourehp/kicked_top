@@ -1,0 +1,146 @@
+% Models section in the J. Phys. A format (IOP class iopart; iopart.cls, iopart10.clo, iopart12.clo and iopams.sty
+% are included in this directory). Build: make doc j_phys_a
+\documentclass[12pt]{iopart}
+
+% iopart defines its own equation* environments; let amsmath define them instead.
+\expandafter\let\csname equation*\endcsname\relax
+\expandafter\let\csname endequation*\endcsname\relax
+\usepackage{amsmath}
+\usepackage{iopams}
+\usepackage{bm}
+
+% Subscripts for the three models.
+\newcommand{\cl}{{\rm cl}}
+\newcommand{\qm}{{\rm qm}}
+\newcommand{\qb}{{\rm qubit}}
+
+\begin{document}
+
+\title[Butterfly echo in the kicked top]{Butterfly echo in the kicked top: a stable-island state and a chaotic-sea
+state}
+\submitto{\textit{J. Phys. A: Math. Theor.}}
+
+%=====================================================================
+\section{Models}\label{sec:models}
+%=====================================================================
+
+We use three versions of the kicked top: a classical spin, a quantum spin $j$, and a chain of $n_q$ qubits. Variables
+of the three models carry the subscripts cl, qm and qubit. Time $t$ is measured in kicks, $t=0,1,2,\dots$, and
+$\hbar=1$. In all three models the Hamiltonian has the same two terms: a torsion $\propto (S^z)^2$ that acts all the
+time, and a rotation about $x$ that acts as a short kick at every integer time. The kicks are written with the Dirac
+delta function $\delta(t-n)$, with $n$ running over all integers.
+
+\subsection{Classical top}\label{sec:cl}
+
+The classical top is a unit vector
+\begin{equation}\label{eq:Scl}
+  \bm S_\cl = (S^x_\cl, S^y_\cl, S^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
+\end{equation}
+with polar angle $\theta$ and azimuth $\phi$. Its Hamiltonian is
+\begin{equation}\label{eq:Hcl}
+  H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n),
+\end{equation}
+where $k$ is the torsion strength and $h$ the kick angle. One period, from just before a kick to just before the next
+one, is
+\begin{enumerate}
+  \item kick: rotate $\bm S_\cl$ about the $x$ axis by the angle $h$;
+  \item torsion: rotate the result about the $z$ axis by the angle $k\,S^z_\cl$, where $S^z_\cl$ is the value
+        after the kick.
+\end{enumerate}
+We plot phase space in the coordinates $(\phi, S^z_\cl)$, which cover the sphere with equal areas.
+
+The Lyapunov exponent $\Lambda$ of a starting point is the growth rate of a small deviation $\delta\bm S_\cl$,
+\begin{equation}\label{eq:lyap}
+  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|},
+\end{equation}
+over $N_\Lambda$ kicks. $\Lambda\approx0$ in a stable island and $\Lambda>0$ in the chaotic sea.
+
+\subsection{Quantum top}\label{sec:qm}
+
+The quantum top is a spin $j$ with spin operators $S^x_\qm, S^y_\qm, S^z_\qm$. Its Hamiltonian is
+\begin{equation}\label{eq:Hqm}
+  H_\qm(t) = \frac{k}{2j}\,(S^z_\qm)^2 + h\,S^x_\qm\sum_{n}\delta(t-n).
+\end{equation}
+One period is
+\begin{equation}\label{eq:Uqm}
+  U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{k}{2j}:
+\end{equation}
+first the kick, then the torsion, as in the classical map. The state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$.
+
+$H_\qm$ is $j$ times $H_\cl$ with $\bm S_\cl$ replaced by $\bm S_\qm/j$. The vector $\bm S_\qm/j$ has length close to
+one, and its quantum uncertainty is about $1/\sqrt j$. So $1/j$ plays the role of $\hbar$, and the quantum top follows
+the classical one when $j$ is large.
+
+The quantum state that is closest to a classical point $(\theta,\phi)$ is the spin coherent state
+\begin{equation}\label{eq:coh}
+  |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle ,
+\end{equation}
+the state $S^z_\qm=j$ rotated to the direction $(\theta,\phi)$. In the eigenstates $|j,m\rangle$ of $S^z_\qm$
+($S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$) it is
+\begin{equation}\label{eq:coh-m}
+  |\theta,\phi\rangle = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
+  \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle .
+\end{equation}
+
+\subsection{Qubit chain}\label{sec:qubit}
+
+The qubit chain has $n_q$ qubits with Pauli matrices $\sigma^x_i,\sigma^y_i,\sigma^z_i$, $i=1,\dots,n_q$. Its
+Hamiltonian is
+\begin{equation}\label{eq:Hqb}
+  H_\qb(t) = \varepsilon\sum_{i,l=1}^{n_q}J_{il}\,\sigma^z_i\sigma^z_l + \frac h2\sum_{i=1}^{n_q}\sigma^x_i\sum_n\delta(t-n),
+\end{equation}
+an Ising coupling $J_{il}$ between all pairs of qubits ($i=l$ included) and a kick that rotates every qubit about $x$.
+With the total spin
+\begin{equation}\label{eq:Sqb}
+  S^a_\qb = \frac12\sum_{i=1}^{n_q}\sigma^a_i,\qquad a\in\{x,y,z\},
+\end{equation}
+and the equal coupling $J_{il}=1/4$ this becomes
+\begin{equation}\label{eq:Hqb2}
+  H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n).
+\end{equation}
+One period is
+\begin{equation}\label{eq:Uqb}
+  U_\qb = U_H(\varepsilon)\,U_K(h),\qquad
+  U_H(\varepsilon) = e^{-i\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l},\qquad
+  U_K(h) = \prod_{i=1}^{n_q}e^{-i\frac h2\sigma^x_i}.
+\end{equation}
+
+\subsection{Comparison}\label{sec:compare}
+
+\begin{table}
+\caption{\label{tab:models}The three models. $k$: torsion strength, $h$: kick angle, $j$: spin, $n_q$: number of
+qubits, $J_{il}$: Ising coupling, $\varepsilon$: torsion per period in the quantum models.}
+\begin{indented}
+\item[]\begin{tabular}{@{}llll}
+\br
+ & classical top & quantum top & qubit chain \\
+\mr
+variables & unit vector $\bm S_\cl$ & spin $\bm S_\qm$, spin $j$ & $\sigma^x_i,\sigma^y_i,\sigma^z_i$, $\bm S_\qb=\frac12\sum_i\bm\sigma_i$ \\
+torsion & $\frac k2(S^z_\cl)^2$ & $\varepsilon(S^z_\qm)^2$ & $\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=\varepsilon(S^z_\qb)^2$ \\
+ & & $\varepsilon=k/(2j)$ & $\varepsilon=k/n_q$, $J_{il}=1/4$ \\
+kick & $hS^x_\cl\sum_n\delta(t-n)$ & $hS^x_\qm\sum_n\delta(t-n)$ & $\frac h2\sum_i\sigma^x_i\sum_n\delta(t-n)$ \\
+ & & & $=hS^x_\qb\sum_n\delta(t-n)$ \\
+state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
+\br
+\end{tabular}
+\end{indented}
+\end{table}
+
+Table~\ref{tab:models} lists the three Hamiltonians side by side. They have the same form:
+\begin{itemize}
+  \item $H_\qb=H_\qm$ when $n_q=2j$, i.e.\ $j=n_q/2$ and $\varepsilon=k/n_q$. The chain has $2^{n_q}$ states, but
+        $H_\qb$ only depends on $\bm S_\qb$, so a state that is symmetric under exchange of qubits stays symmetric.
+        These symmetric states form a spin $j=n_q/2$, and on them $U_\qb=U_\qm$. The coherent state
+        $|\theta,\phi\rangle$ is the product state with every qubit pointing along $(\theta,\phi)$.
+  \item $H_\qm=j\,H_\cl$ with $\bm S_\cl\to\bm S_\qm/j$; the classical top is the limit $j\to\infty$.
+  \item Time reversal of the qubit chain: the eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are
+        integers or integers plus $1/4$ (for odd $n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a
+        global phase. The backward step
+        \begin{equation}\label{eq:Ur}
+          U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
+        \end{equation}
+        undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
+        ($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
+\end{itemize}
+
+\end{document}

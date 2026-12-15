@@ -248,6 +248,43 @@ def echo_husimi(log=False, runs=None, name="echo_husimi", times=None, group=0):
     fig.savefig(FIG_DIR / (f"{name}_log.pdf" if log else f"{name}.pdf"), dpi=150)
 
 
+SPIN_LABELS = [(1, "x"), (2, "y"), (3, "z")]
+
+
+def spin_panels(curves, name):
+    """<S^x_qubit>/j, <S^y_qubit>/j, <S^z_qubit>/j versus t, one panel per component.
+    curves: (directory, color, line style, legend label) per line."""
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)
+    for run, color, ls, label in curves:
+        d = load(f"{run}/total_spin.dat")
+        for ax, (col, a) in zip(axes, SPIN_LABELS):
+            ax.plot(d[:, 0], d[:, col] / J, ls, color=color, lw=1, label=label)
+    for ax, (_, a) in zip(axes, SPIN_LABELS):
+        ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
+        ax.axhline(0, color="0.8", lw=0.6)
+        ax.set_xlabel("$t$ (kicks)")
+        ax.set_xlim(0, 2 * T_R)
+        ax.set_title(rf"$\langle S^{a}_{{\rm qubit}}\rangle/j$", fontsize=10)
+    axes[0].set_ylim(-1.05, 1.05)
+    axes[0].legend(fontsize=6.5, loc="lower left")
+    fig.savefig(FIG_DIR / name, dpi=200)
+
+
+def echo_spin():
+    """Fig. [fig:echo-spin]: total-spin expectation values of the chain during the butterfly echo, with and without flip."""
+    curves = []
+    for run, label, color in STATES:
+        curves += [(f"{run}/chain", color, "-", f"{label}, flip"), (f"{run}/chain_no_flip", color, "--", f"{label}, no flip")]
+    spin_panels(curves, "echo_spin.pdf")
+
+
+def imp_spin():
+    """Fig. [fig:imp-spin]: total-spin expectation values of the chain during the imperfect echoes, one line style per delta."""
+    curves = [(f"{run}/impurity_{l + 1}", color, IMP_LINES[l % 3], f"{label}, {delta_label(d)}")
+              for run, label, color in STATES for l, d in enumerate(deltas())]
+    spin_panels(curves, "imp_spin.pdf")
+
+
 def echo_scans():
     """Fig. [fig:echo-scans]: F(2t_r) versus flip angle, for rotations about x, y and z."""
     fig, ax = plt.subplots(figsize=(5, 3.3))
@@ -388,9 +425,11 @@ if __name__ == "__main__":
     echo_fidelity()
     echo_husimi()
     echo_husimi(log=True)
+    echo_spin()
     echo_scans()
     if deltas():
         imp_fidelity()
+        imp_spin()
         imp_husimi()
         imp_husimi(log=True)
     imp_scans()
