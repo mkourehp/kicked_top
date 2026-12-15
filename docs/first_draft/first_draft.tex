@@ -79,9 +79,9 @@ The quantum top is a spin $j$ with spin operators $S^x_\qm, S^y_\qm, S^z_\qm$. I
 One period is
 % (\texttt{src/quantum/floquet\_mod.f90})
 \begin{equation}\label{eq:Uqm}
-  U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{k}{2j}:
+  U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{kT}{2j} = \frac{k}{2j},
 \end{equation}
-first the kick, then the torsion, as in the classical map. The state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$.
+where $T=1$ is the period between two kicks. First the kick acts, then the torsion, as in the classical map. The state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$.
 
 $H_\qm$ is $j$ times $H_\cl$ with $\bm S_\cl$ replaced by $\bm S_\qm/j$. The vector $\bm S_\qm/j$ has length close to
 one, and its quantum uncertainty is about $1/\sqrt j$. So $1/j$ plays the role of $\hbar$, and the quantum top follows
