@@ -252,7 +252,7 @@ SPIN_LABELS = [(1, "x"), (2, "y"), (3, "z")]
 
 
 def spin_panels(curves, name):
-    """<S^x_qubit>/j, <S^y_qubit>/j, <S^z_qubit>/j versus t, one panel per component.
+    """<S^x_qubits>/j, <S^y_qubits>/j, <S^z_qubits>/j versus t, one panel per component.
     curves: (directory, color, line style, legend label) per line."""
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)
     for run, color, ls, label in curves:
@@ -264,7 +264,7 @@ def spin_panels(curves, name):
         ax.axhline(0, color="0.8", lw=0.6)
         ax.set_xlabel("$t$ (kicks)")
         ax.set_xlim(0, 2 * T_R)
-        ax.set_title(rf"$\langle S^{a}_{{\rm qubit}}\rangle/j$", fontsize=10)
+        ax.set_title(rf"$\langle S^{a}_{{\rm qubits}}\rangle/j$", fontsize=10)
     axes[0].set_ylim(-1.05, 1.05)
     axes[0].legend(fontsize=6.5, loc="lower left")
     fig.savefig(FIG_DIR / name, dpi=200)
