@@ -16,10 +16,6 @@
 
 \begin{document}
 
-\title[Butterfly echo in the kicked top]{Butterfly echo in the kicked top: a stable-island state and a chaotic-sea
-state}
-\submitto{\textit{J. Phys. A: Math. Theor.}}
-
 %=====================================================================
 \section{Models}\label{sec:models}
 %=====================================================================
@@ -105,42 +101,15 @@ One period is
   U_K(h) = \prod_{i=1}^{n_q}e^{-i\frac h2\sigma^x_i}.
 \end{equation}
 
-\subsection{Comparison}\label{sec:compare}
-
-\begin{table}
-\caption{\label{tab:models}The three models. $k$: torsion strength, $h$: kick angle, $j$: spin, $n_q$: number of
-qubits, $J_{il}$: Ising coupling, $\varepsilon$: torsion per period in the quantum models.}
-\begin{indented}
-\item[]\begin{tabular}{@{}llll}
-\br
- & classical top & quantum top & qubit chain \\
-\mr
-variables & unit vector $\bm S_\cl$ & spin $\bm S_\qm$, spin $j$ & $\sigma^x_i,\sigma^y_i,\sigma^z_i$, $\bm S_\qb=\frac12\sum_i\bm\sigma_i$ \\
-torsion & $\frac k2(S^z_\cl)^2$ & $\varepsilon(S^z_\qm)^2$ & $\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=\varepsilon(S^z_\qb)^2$ \\
- & & $\varepsilon=k/(2j)$ & $\varepsilon=k/n_q$, $J_{il}=1/4$ \\
-kick & $hS^x_\cl\sum_n\delta(t-n)$ & $hS^x_\qm\sum_n\delta(t-n)$ & $\frac h2\sum_i\sigma^x_i\sum_n\delta(t-n)$ \\
- & & & $=hS^x_\qb\sum_n\delta(t-n)$ \\
-state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
-\br
-\end{tabular}
-\end{indented}
-\end{table}
-
-Table~\ref{tab:models} lists the three Hamiltonians side by side. They have the same form:
-\begin{itemize}
-  \item $H_\qb=H_\qm$ when $n_q=2j$, i.e.\ $j=n_q/2$ and $\varepsilon=k/n_q$. The chain has $2^{n_q}$ states, but
-        $H_\qb$ only depends on $\bm S_\qb$, so a state that is symmetric under exchange of qubits stays symmetric.
-        These symmetric states form a spin $j=n_q/2$, and on them $U_\qb=U_\qm$. The coherent state
-        $|\theta,\phi\rangle$ is the product state with every qubit pointing along $(\theta,\phi)$.
-  \item $H_\qm=j\,H_\cl$ with $\bm S_\cl\to\bm S_\qm/j$; the classical top is the limit $j\to\infty$.
-  \item Time reversal of the qubit chain: the eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are
-        integers or integers plus $1/4$ (for odd $n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a
-        global phase. The backward step
-        \begin{equation}\label{eq:Ur}
-          U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
-        \end{equation}
-        undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
-        ($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
-\end{itemize}
+\paragraph{Forward and backward evolution.} The chain starts in $\psi(0)$ and makes $t_r$ forward steps,
+$\psi(t_r)=U_\qb^{t_r}\psi(0)$. It then makes $t_r$ backward steps with
+\begin{equation}\label{eq:Ur}
+  U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
+\end{equation}
+a kick of opposite sign ($h\to-h$) and a longer free evolution ($\varepsilon\to2\pi-\varepsilon$) with the same
+coupling. Equation~(\ref{eq:Ur}) holds because the eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$
+are integers or integers plus $1/4$ (for odd $n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a
+global phase. Without any change at $t=t_r$ the chain returns to its initial state, $\psi(2t_r)=\gamma^{t_r}\psi(0)$,
+and the fidelity $F(t)=|\langle\psi(0)|\psi(t)\rangle|^2$ is $F(2t_r)=1$.
 
 \end{document}
