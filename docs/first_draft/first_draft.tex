@@ -31,274 +31,223 @@
 \maketitle
 
 %=====================================================================
-\section{Models}\label{sec:models}
+\section{Model and methods}\label{sec:models}
 %=====================================================================
 
-We use three versions of the kicked top: a classical spin, a quantum spin $j$, and a chain of $n_q$ qubits. Variables
-of the three models carry the subscripts cl, qm and qubits. Time $t$ is measured in kicks, $t=0,1,2,\dots$, and
-$\hbar=1$. In all three models the Hamiltonian has the same two terms: a torsion $\propto (S^z)^2$ that acts all the
-time, and a rotation about $x$ that acts as a short kick at every integer time. The kicks are written with the Dirac
-delta function $\delta(t-n)$, with $n$ running over all integers.
+We use three models in this work: the classical kicked top, the quantum kicked top, and a chain of qubits that is
+kicked in the same way as the top.
 
-\subsection{Classical top}\label{sec:cl}
+\subsection{Classical kicked top}\label{sec:cl}
 
-The classical top is a unit vector
+The classical top is the limit in which the islands and the chaotic sea are well defined, so we use it to map the phase
+space. Its state is a unit vector,
 \begin{equation}\label{eq:Scl}
   \bm S_\cl = (S^x_\cl, S^y_\cl, S^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
 \end{equation}
-with polar angle $\theta$ and azimuth $\phi$. Its Hamiltonian is
+with polar angle $\theta$ and azimuth $\phi$, which moves under the Hamiltonian
 \begin{equation}\label{eq:Hcl}
-  H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n),
+  H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n).
 \end{equation}
-where $k$ is the torsion strength and $h$ the kick angle. One period, from just before a kick to just before the next
-one
-% (\texttt{src/classical/map\_mod.f90})
-is
-\begin{enumerate}
-  \item kick: rotate $\bm S_\cl$ about the $x$ axis by the angle $h$;
-  \item torsion: rotate the result about the $z$ axis by the angle $k\,S^z_\cl$, where $S^z_\cl$ is the value
-        after the kick.
-\end{enumerate}
-We plot phase space in the coordinates $(\phi, S^z_\cl)$, which cover the sphere with equal areas.
+Here $k$ is the strength of the torsion and $h$ is the kick angle. Over one period the vector is first rotated about
+the $x$ axis by the angle $h$ (the kick), and the result is then rotated about the $z$ axis by the angle $k\,S^z_\cl$,
+where $S^z_\cl$ is taken after the kick (the torsion). Because the rotation angle of the torsion depends on the
+position, nearby points can separate quickly. We show the phase space in the coordinates $(\phi, S^z_\cl)$, in which
+equal areas on the plot are equal areas on the sphere.
 
-The Lyapunov exponent $\Lambda$ of a starting point is the growth rate of a small deviation $\delta\bm S_\cl$,
+To tell regular from chaotic motion we follow a small deviation $\delta\bm S_\cl$ from a starting point for $N_\Lambda$
+kicks and measure its average growth rate, the Lyapunov exponent
 \begin{equation}\label{eq:lyap}
-  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|},
+  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|}.
 \end{equation}
-over $N_\Lambda$ kicks.
-% (\texttt{src/classical/lyapunov\_mod.f90})
-$\Lambda\approx0$ in a stable island and $\Lambda>0$
-in the chaotic sea.
+In a stable island the deviation grows at most linearly and $\Lambda\approx0$; in the chaotic sea it grows
+exponentially and $\Lambda>0$.
 
-\subsection{Quantum top}\label{sec:qm}
+\subsection{Quantum kicked top}\label{sec:qm}
 
-The quantum top is a spin $j$ with spin operators $S^x_\qm, S^y_\qm, S^z_\qm$. Its Hamiltonian is
+The echo is a quantum effect, so we need the quantum version of the same top. It is a spin $j$ with spin operators
+$S^x_\qm, S^y_\qm, S^z_\qm$ and Hamiltonian
 \begin{equation}\label{eq:Hqm}
   H_\qm(t) = \frac{k}{2j}\,(S^z_\qm)^2 + h\,S^x_\qm\sum_{n}\delta(t-n).
 \end{equation}
-One period is
-% (\texttt{src/quantum/floquet\_mod.f90})
+Integrating over one period gives the Floquet operator, in the same order as the classical map (kick first, then
+torsion),
 \begin{equation}\label{eq:Uqm}
   U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{kT}{2j} = \frac{k}{2j},
 \end{equation}
-where $T=1$ is the period between two kicks. First the kick acts, then the torsion, as in the classical map. The state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$.
+so that the state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$. If $\bm S_\cl$ in \cref{eq:Hcl} is replaced by
+$\bm S_\qm/j$, one obtains $H_\qm/j$. The vector $\bm S_\qm/j$ has length close to one and a quantum uncertainty of
+about $1/\sqrt j$, so $1/j$ plays the role of $\hbar$ and the quantum top follows the classical one for
+$j\to\infty$.
 
-$H_\qm$ is $j$ times $H_\cl$ with $\bm S_\cl$ replaced by $\bm S_\qm/j$. The vector $\bm S_\qm/j$ has length close to
-one, and its quantum uncertainty is about $1/\sqrt j$. So $1/j$ plays the role of $\hbar$, and the quantum top follows
-the classical one when $j$ is large.
-
-The quantum state that is closest to a classical point $(\theta,\phi)$ is the spin coherent state
+To place a quantum state at a chosen point $(\theta,\phi)$ of the classical phase space we use the spin coherent state,
+the state with $S^z_\qm=j$ rotated to that direction,
 \begin{equation}\label{eq:coh}
-  |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle ,
+  |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle
+  = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
+  \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle ,
 \end{equation}
-the state $S^z_\qm=j$ rotated to the direction $(\theta,\phi)$. In the eigenstates $|j,m\rangle$ of $S^z_\qm$
-($S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$) it is
-\begin{equation}\label{eq:coh-m}
-  |\theta,\phi\rangle = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
-  \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle .
-\end{equation}
+where $S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$. It is the quantum state closest to a classical point, with an
+area of $4\pi/(2j+1)$ on the sphere.
 
-\subsection{Qubit chain}\label{sec:qubit}
+\subsection{Qubit chain and exact time reversal}\label{sec:qubit}
 
-The qubit chain has $n_q$ qubits with Pauli matrices $\sigma^x_i,\sigma^y_i,\sigma^z_i$, $i=1,\dots,n_q$. Its
-Hamiltonian is
+A spin $j$ has no parts that can be disturbed one at a time, and its backward evolution needs the operator
+$U_\qm^\dagger$. A chain of $N_q=2j$ qubits solves both problems: it contains the spin-$j$ top, a single qubit can be
+rotated, and, as shown below, its backward evolution needs only a change of the kick sign and of the duration of the
+torsion. The chain has Pauli matrices $\sigma^x_{n_1},\sigma^y_{n_1},\sigma^z_{n_1}$ for qubits $n_1=1,\dots,N_q$, and
+the Hamiltonian
 \begin{equation}\label{eq:Hqb}
-  H_\qb(t) = \varepsilon\sum_{i,l=1}^{n_q}J_{il}\,\sigma^z_i\sigma^z_l + \frac h2\sum_{i=1}^{n_q}\sigma^x_i\sum_n\delta(t-n),
+  H_\qb(t) = \frac\varepsilon4\sum_{n_1,n_2=1}^{N_q}\sigma^z_{n_1}\sigma^z_{n_2}
+           + \frac h2\sum_{n_1=1}^{N_q}\sigma^x_{n_1}\sum_n\delta(t-n),
 \end{equation}
-an Ising coupling $J_{il}$ between all pairs of qubits ($i=l$ included) and a kick that rotates every qubit about $x$.
-With the total spin
+an Ising coupling of equal strength between all pairs of qubits and a kick that rotates every qubit about $x$ by the
+angle $h$. In terms of the total spin
 \begin{equation}\label{eq:Sqb}
-  S^a_\qb = \frac12\sum_{i=1}^{n_q}\sigma^a_i,\qquad a\in\{x,y,z\},
+  S^a_\qb = \frac12\sum_{n_1=1}^{N_q}\sigma^a_{n_1},\qquad a\in\{x,y,z\},
 \end{equation}
-and the equal coupling $J_{il}=1/4$ this becomes
+the Hamiltonian is
 \begin{equation}\label{eq:Hqb2}
-  H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n).
+  H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n),
 \end{equation}
-One period is
-% (\texttt{src/chain/chain\_floquet\_mod.f90})
+which has the same form as \cref{eq:Hqm} with $\varepsilon=kT/(2j)=k/N_q$. $H_\qb$ does not change when two qubits are
+exchanged, so the states that are symmetric under all exchanges stay symmetric. These states have total spin $j=N_q/2$
+and are the states $|j,m\rangle$ with $S^z_\qb=m$; in them the chain is exactly the quantum top of
+\cref{sec:qm}. The coherent state \cref{eq:coh} is the product state in which every qubit points in the direction
+$(\theta,\phi)$, so it can be prepared one qubit at a time. One period of the chain is
 \begin{equation}\label{eq:Uqb}
-  \begin{gathered}
-  U_\qb = U_H(\varepsilon)\,U_K(h),\\
-  U_H(\varepsilon) = e^{-i\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l},\qquad
-  U_K(h) = \prod_{i=1}^{n_q}e^{-i\frac h2\sigma^x_i}.
-  \end{gathered}
+  U_\qb = U_H(\varepsilon)\,U_K(h),\qquad
+  U_H(\varepsilon) = e^{-i\frac\varepsilon4\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}},\qquad
+  U_K(h) = \prod_{n_1=1}^{N_q}e^{-i\frac h2\sigma^x_{n_1}}.
 \end{equation}
 
-\subsection{Comparison}\label{sec:compare}
+For the echo we must undo $t_r$ forward steps. The kick is undone by $U_K(-h)=U_K(h)^\dagger$. The torsion cannot be
+run with negative $\varepsilon$, but it does not need to be: the operator
+$\frac14\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}=(S^z_\qb)^2$ has eigenvalues $m^2$, which are integers for even
+$N_q$ and integers plus $1/4$ for odd $N_q$. Therefore $U_H(2\pi)$ is a global phase, and a longer torsion of duration
+$2\pi-\varepsilon$ acts as $U_H(\varepsilon)^\dagger$. The backward step is
+\begin{equation}\label{eq:Ur}
+  U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1 .
+\end{equation}
+A chain that starts in $\psi(0)$, makes $t_r$ forward steps with $U_\qb$ and then $t_r$ backward steps with $U_r$ ends
+in $\psi(2t_r)=\gamma^{t_r}\psi(0)$, its initial state up to a phase. Any loss of return in the echoes below is
+therefore caused by the change we make, not by the reversal.
 
-\begin{table*}
-\caption{The three models. $k$: torsion strength, $h$: kick angle, $j$: spin, $n_q$: number of qubits,
-$J_{il}$: Ising coupling, $\varepsilon$: torsion per period in the quantum models.}
-\label{tab:models}
-\begin{ruledtabular}
-\begin{tabular}{llll}
- & classical top & quantum top & qubit chain \\
-\hline
-variables & unit vector $\bm S_\cl$ & spin $\bm S_\qm$, spin $j$ & Pauli matrices $\sigma^a_i$, $\bm S_\qb=\frac12\sum_i\bm\sigma_i$ \\
-torsion term & $\frac k2(S^z_\cl)^2$ & $\varepsilon(S^z_\qm)^2$, $\varepsilon=k/(2j)$ &
-  $\varepsilon\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=\varepsilon(S^z_\qb)^2$, $\varepsilon=k/n_q$, $J_{il}=1/4$ \\
-kick term & $hS^x_\cl\sum_n\delta(t-n)$ & $hS^x_\qm\sum_n\delta(t-n)$ & $\frac h2\sum_i\sigma^x_i\sum_n\delta(t-n)=hS^x_\qb\sum_n\delta(t-n)$ \\
-state space & sphere & $2j+1$ states & $2^{n_q}$ states \\
-% code & \texttt{src/classical/map\_mod.f90} & \texttt{src/quantum/floquet\_mod.f90} & \texttt{src/chain/chain\_floquet\_mod.f90} \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
+In all three models time $t$ is counted in kicks, $t=0,1,2,\dots$, the period between two kicks is the unit of time
+($T=1$), and $\hbar=1$. Each Hamiltonian has the same two parts: a torsion proportional to the square of the $z$
+component of the spin, which acts all the time, and a rotation about the $x$ axis, which acts as a short kick at every
+integer time. The kicks are written with the Dirac delta function $\delta(t-n)$, where $n$ runs over all integers.
 
-\Cref{tab:models} lists the three Hamiltonians side by side. They have the same form:
-\begin{itemize}
-  \item $H_\qb=H_\qm$ when $n_q=2j$, i.e.\ $j=n_q/2$ and $\varepsilon=k/n_q$. The chain has $2^{n_q}$ states, but
-        $H_\qb$ only depends on $\bm S_\qb$, so a state that is symmetric under exchange of qubits stays symmetric.
-        These symmetric states form a spin $j=n_q/2$, and on them $U_\qb=U_\qm$. The coherent state
-        $|\theta,\phi\rangle$ is the product state with every qubit pointing along $(\theta,\phi)$.
-  \item $H_\qm=j\,H_\cl$ with $\bm S_\cl\to\bm S_\qm/j$; the classical top is the limit $j\to\infty$.
-  \item Time reversal of the qubit chain:
-        The eigenvalues of $\sum_{i,l}J_{il}\sigma^z_i\sigma^z_l=(S^z_\qb)^2$ are integers or integers plus $1/4$ (for odd
-        $n_q$), so $U_H(2\pi-\varepsilon)=U_H(\varepsilon)^\dagger$ up to a global phase. The backward step
-        \begin{equation}\label{eq:Ur}
-          U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1,
-        \end{equation}
-        undoes one forward step. It only needs a kick of opposite sign ($h\to-h$) and a longer free evolution
-        ($\varepsilon\to2\pi-\varepsilon$) with the same coupling.
-\end{itemize}
+\subsection{Measured quantities}\label{sec:quantities}
 
-%=====================================================================
-\section{Methods}\label{sec:methods}
-%=====================================================================
-
-\subsection{Quantities}\label{sec:quantities}
-
-\paragraph{Fidelity.} The probability to find the initial state again,
+The main quantity is the fidelity, the probability to find the initial state again,
 \begin{equation}\label{eq:F}
   F(t) = |\langle\psi(0)|\psi(t)\rangle|^2 .
 \end{equation}
-For a state spread evenly over the $2j+1$ states of the spin, $F\approx1/(2j+1)$.
-
-\paragraph{Husimi distribution.} The probability of the state to point in the direction $(\theta,\phi)$,
+A state that has spread evenly over the $2j+1$ states of the spin has $F\approx1/(2j+1)$; this is the lowest value
+we expect for a chaotic state. To see where the state is in phase space we use the Husimi distribution, the
+probability that the state points in the direction $(\theta,\phi)$,
 \begin{equation}\label{eq:Q}
-  Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2,\qquad \frac{2j+1}{4\pi}\int Q\,d\Omega = 1,
+  Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2 ,
 \end{equation}
-with $d\Omega=d\phi\,dS^z_\cl$ the area element of the sphere. For the qubit chain, $Q$ is computed from the symmetric part
-of the state.
-% (\texttt{src/quantum/husimi\_mod.f90})
+which we plot in the same coordinates $(\phi,S^z_\cl=\cos\theta)$ as the classical phase space. For the chain, $Q$ is
+computed from the part of the state in the symmetric states $|j,m\rangle$. We also follow the mean total spin
+$\langle S^a_\qb\rangle/j$, $a\in\{x,y,z\}$, which moves like the classical vector $\bm S_\cl$ as long as the state
+stays compact.
 
-% \paragraph{Participation ratio.} The number of cells of area $4\pi/(2j+1)$ that $Q$ covers,
-% \begin{equation}\label{eq:P}
-%   P = \frac{(2j+1)\left(\int Q\,d\Omega\right)^2}{4\pi\int Q^2\,d\Omega}.
-% \end{equation}
-% $P\approx2$ for a coherent state, $P\approx j+1$ for a random state, and $P=2j+1$ for a uniform $Q$.
-
-\paragraph{Ehrenfest time.} In the chaotic sea a coherent state of width $1/\sqrt j$ is stretched by $e^{\Lambda t}$.
-It covers the sphere after
+A state in the chaotic sea follows a classical trajectory only for a limited time. Its initial width $1/\sqrt j$ grows
+like $e^{\Lambda t}$, and it covers the sphere after the Ehrenfest time
 \begin{equation}\label{eq:tE}
-  t_E = \frac{\ln j}{2\Lambda}
+  t_E = \frac{\ln j}{2\Lambda} .
 \end{equation}
-kicks. After $t_E$ the state no longer follows a classical trajectory.
 
-\subsection{Selection of the two initial states}\label{sec:scan}
-
-A candidate initial state is the coherent state $|\theta_0,\phi_0\rangle$ that points in the initial direction
-$(\theta_0,\phi_0)$. We scan these states on a grid of $\num{NthetaScan}\times\num{NphiScan}$
-($\num{Ngrid}$) points that are equally spaced in $\phi_0$ and in $\cos\theta_0$, so that each point represents the same
-area of the sphere. For each point
-% (program \texttt{kicked\_top\_scan})
-we:
-\begin{enumerate}
-  \item compute the classical $\Lambda$, \cref{eq:lyap}, with $N_\Lambda=\num{Nlyap}$;
-  \item evolve $|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks and record $F(t)$;
-  % and $P(t)$;
-  \item average $F$ over the last quarter, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$.
-  % average them over two time windows: early, $t_{\rm scan}/2<t\le3t_{\rm scan}/4$, giving $P_{\rm early}$;
-  % and late, $3t_{\rm scan}/4<t\le t_{\rm scan}$, giving $F_{\rm late}$ and $P_{\rm late}$.
-\end{enumerate}
-We then select:
-\begin{itemize}
-  \item the island state: the point with the largest $F_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
-  \item the sea state: a point with $\Lambda>\num{LamChaotic}$ and $F_{\rm late}$ close to $1/(2j+1)$.
-  % \item the island state: the point with the smallest $P_{\rm late}$ among those with $\Lambda<\num{LamRegular}$;
-  % \item the sea state: the point with the largest $P_{\rm late}$ among those with $\Lambda>\num{LamChaotic}$ and
-  %       $|P_{\rm late}/P_{\rm early}-1|<\num{SatTol}$.
-\end{itemize}
-% The last condition requires that the spread of the sea state has stopped growing. A state that is stuck near an
-% island edge spreads slowly and fails it.
-$t_{\rm scan}$ is much longer than $t_E$ of the sea state.
-
-\subsection{Butterfly echo}\label{sec:echo}
-
-Each selected state is prepared on the qubit chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
-for $t_r$ steps forward and $t_r$ steps backward; $t_r$ is the reversal time:
-% with \texttt{src/combined/chain\_run\_mod.f90}
-\begin{enumerate}
-  \item forward: $t_r$ steps $U_\qb$;
-  \item at $t=t_r$: rotate qubit $i_{\rm flip}$ by the angle $\eta$ about the $x$, $y$ or $z$ axis. For the $y$ axis,
-        \begin{equation}\label{eq:R}
-          R = e^{-i\eta\sigma^y_{i_{\rm flip}}/2},
-        \end{equation}
-        and for the $x$ or $z$ axis $\sigma^y$ is replaced by $\sigma^x$ or $\sigma^z$;
-  \item backward: $t_r$ steps $U_r$.
-\end{enumerate}
-Without the rotation the state returns exactly, $F(2t_r)=1$. With it, \cref{eq:Ur} gives
-\begin{equation}\label{eq:Fecho}
-  F(2t_r) = |\langle\psi(t_r)|R|\psi(t_r)\rangle|^2
-  = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\langle\sigma^y_{i_{\rm flip}}\rangle^2 ,
-\end{equation}
-with $\langle\sigma^y_{i_{\rm flip}}\rangle$ the spin of the rotated qubit along $y$ at $t_r$ (for the $x$ or $z$ axis,
-$\sigma^x$ or $\sigma^z$). So for $\eta=\pi$ the echo is large if the qubit still points along $\pm y$ at $t_r$, and small
-if it does not.
-
-The rotation acts on one qubit only, so the state is no longer symmetric under exchange of qubits. We record the
-weight of its symmetric part,
+Finally, a rotation of one qubit, or errors that differ from qubit to qubit, break the exchange symmetry and move part
+of the state out of the symmetric states. We measure the part that remains,
 \begin{equation}\label{eq:wS}
   w_S = \sum_{m=-j}^{j}|\langle j,m|\psi\rangle|^2 ,
 \end{equation}
-with $|j,m\rangle$ the symmetric states with $S^z_\qb=m$. $w_S=1$ before the rotation and $w_S<1$ after it. $w_S$ equals
-the norm of $Q$, $\frac{2j+1}{4\pi}\int Q\,d\Omega$.
-% (\texttt{husimi\_norm} in the code)
-The backward steps do not
-change $w_S$. Its value after the rotation is
-\begin{equation}\label{eq:wSpred}
-  w_S = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\frac{\langle (S^y_\qb)^2\rangle}{j^2},
-\end{equation}
-with $\langle (S^y_\qb)^2\rangle$ taken at $t_r$ (for the $x$ or $z$ axis, $S^x_\qb$ or $S^z_\qb$).
+which is $1$ for every state of the top and is also the total weight of $Q$.
 
-We record $F(t)$ and the total-spin components $\langle S^x_\qb\rangle$, $\langle S^y_\qb\rangle$, $\langle S^z_\qb\rangle$
-(\cref{eq:Sqb}) for $0\le t\le2t_r$, and $Q$ at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$. We also run each echo without the
-rotation, and scan $\eta$ at fixed $t_r$ for rotations about $x$, $y$ and $z$.
+\subsection{Choice of the two initial states}\label{sec:scan}
+
+The echo has to distinguish two regimes, so we need one initial state that stays in a stable island and one that
+spreads over the chaotic sea. We look for them among the coherent states $|\theta_0,\phi_0\rangle$, where
+$(\theta_0,\phi_0)$ is the initial direction. The directions form a grid of $\num{NthetaScan}\times\num{NphiScan}$
+points, equally spaced in $\phi_0$ and in $\cos\theta_0$, so that every point stands for the same area of the sphere.
+For each point we compute the classical $\Lambda$ of \cref{eq:lyap} with $N_\Lambda=\num{Nlyap}$, evolve
+$|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks, and average $F(t)$ over the last quarter,
+$3t_{\rm scan}/4<t\le t_{\rm scan}$, which gives $F_{\rm late}$. The island state is the point with the largest
+$F_{\rm late}$ among those with $\Lambda<\num{LamRegular}$: it is classically regular and also stays together as a
+quantum state. The sea state is a point with $\Lambda>\num{LamChaotic}$ and $F_{\rm late}$ close to $1/(2j+1)$: it is
+classically chaotic and spreads over the whole sea. $t_{\rm scan}$ is much longer than $t_E$ of the sea state, so
+$F_{\rm late}$ describes the state after it has spread.
+
+\subsection{Butterfly echo}\label{sec:echo}
+
+Each of the two states is prepared on the chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
+forward for $t_r$ steps with $U_\qb$. At $t=t_r$ qubit 1 is rotated by the angle $\eta$ about the $y$ axis,
+\begin{equation}\label{eq:R}
+  R = e^{-i\eta\sigma^y_1/2},
+\end{equation}
+and the chain is then evolved backward for $t_r$ steps with $U_r$. Without the rotation the state returns exactly (\cref{sec:qubit}).
 
 \subsection{Imperfection}\label{sec:imp}
 
-We repeat each echo without the rotation $R$, but with a static imperfection: small random errors in the couplings and in
-the kicks of the qubit chain,
-\begin{equation}\label{eq:imp}
-  J_{il} = \frac14 + \delta\,r_{il},\qquad h_i = h + \delta\,r_i .
-\end{equation}
-$\delta$ is the imperfection strength (not to be confused with the Dirac delta $\delta(t-n)$), and $h_i$ is the kick angle of
-qubit $i$. The numbers $r_{il}=r_{li}$ ($i\neq l$) and $r_i$ are random and uniform in $[-1/2,1/2]$; $r_{ii}=0$, since
-$J_{ii}$ only adds a global phase ($(\sigma^z_i)^2=1$). They are drawn once and kept the same for all $\delta$, for both states, and for the forward and the
-backward steps. Qubit $i$ is kicked by $e^{-i h_i\sigma^x_i/2}$, so the Hamiltonian is
+The exact reversal of \cref{eq:Ur} assumes that the couplings and kicks are exactly as in \cref{eq:Hqb}. In an
+experiment they are not, so we test whether the difference between the two states survives small static errors. We
+repeat the echo without the rotation $R$, and with the Hamiltonian
 \begin{equation}\label{eq:Himp}
-  H^\delta_\qb(t) = \varepsilon\sum_{i,l}J_{il}\,\sigma_i^z\sigma_l^z
-  + \frac12\sum_i h_i\,\sigma_i^x\sum_n\delta(t-n) ,
+  H^\lambda_\qb(t) = \varepsilon\sum_{n_1,n_2=1}^{N_q}\Big(\frac14+\lambda\,r_{n_1n_2}\Big)\sigma^z_{n_1}\sigma^z_{n_2}
+  + \frac12\sum_{n_1=1}^{N_q}\big(h+\lambda\,r_{n_1}\big)\sigma^x_{n_1}\sum_n\delta(t-n) ,
 \end{equation}
-which is $H_\qb$ of \cref{eq:Hqb} for $\delta=0$. The forward step is
-$U^\delta = e^{-i\varepsilon\sum_{i,l}J_{il}\sigma_i^z\sigma_l^z}\prod_i e^{-ih_i\sigma^x_i/2}$. The backward step is
+where $\lambda$ is the imperfection strength. The coupling between qubits $n_1$ and $n_2$ is now $1/4+\lambda
+r_{n_1n_2}$ and the kick angle of qubit $n_1$ is $h+\lambda r_{n_1}$. The numbers $r_{n_1n_2}=r_{n_2n_1}$ ($n_1\neq
+n_2$) and $r_{n_1}$ are random and uniform in $[-1/2,1/2]$, and $r_{n_1n_1}=0$ because $(\sigma^z_{n_1})^2=1$ only
+adds a global phase. They are drawn once and kept the same for all $\lambda$, for both states, and for the forward and
+backward steps. The forward step is
+\begin{equation}\label{eq:Uimp}
+  U^\lambda = e^{-i\varepsilon\sum_{n_1,n_2}(\frac14+\lambda r_{n_1n_2})\sigma^z_{n_1}\sigma^z_{n_2}}
+  \prod_{n_1=1}^{N_q}e^{-i(h+\lambda r_{n_1})\sigma^x_{n_1}/2},
+\end{equation}
+and the backward step is made in the same way as \cref{eq:Ur}, with the sign of $h$ reversed and the torsion run for
+$2\pi-\varepsilon$:
 \begin{equation}\label{eq:Urimp}
-  U^\delta_r = \prod_i e^{-i(-h+\delta r_i)\sigma^x_i/2}\;e^{-i(2\pi-\varepsilon)\sum_{i,l}J_{il}\sigma_i^z\sigma_l^z} .
+  U^\lambda_r = \prod_{n_1=1}^{N_q}e^{-i(-h+\lambda r_{n_1})\sigma^x_{n_1}/2}\;
+  e^{-i(2\pi-\varepsilon)\sum_{n_1,n_2}(\frac14+\lambda r_{n_1n_2})\sigma^z_{n_1}\sigma^z_{n_2}} .
 \end{equation}
-Only the sign of $h$ is reversed, not the sign of the errors $\delta r_i$. The coupling errors act for a time
-$2\pi-\varepsilon$ in the backward step and $\varepsilon$ in the forward step. So $U^\delta_rU^\delta\neq1$ and
-$F(2t_r)<1$. The errors differ from qubit to qubit, so the state also leaves the symmetric states, $w_S<1$.
-
-We record the same quantities as for the butterfly echo: $F(t)$ and $\langle S^a_\qb\rangle$ for $0\le t\le2t_r$, $Q$ at
-$t=0,\ t_r,\ 2t_r$, and $w_S(2t_r)$. We also scan $\delta$ at fixed $t_r$.
+The errors $\lambda r_{n_1}$ in the kicks keep their sign, and the coupling errors $\lambda r_{n_1n_2}$ act for a time
+$2\pi-\varepsilon$ instead of $\varepsilon$, so $U^\lambda_rU^\lambda\neq1$ and $F(2t_r)<1$ for $\lambda\neq0$. The
+errors differ from qubit to qubit, so here too $w_S<1$. We record $F(t)$, $\langle S^a_\qb\rangle/j$ and $w_S$ for $0\le t\le2t_r$, $Q$ at
+$t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
 
 \subsection{Parameters}\label{sec:params}
 
-$h=\num{Hval}$, $k=\num{Kval}$, $n_q=\num{NqVal}$ ($j=\num{Jval}$, $\varepsilon=k/n_q=\num{EpsVal}$), $t_r=\num{Tr}$,
-$i_{\rm flip}=\num{Iflip}$, rotation about the $\num{FlipAxis}$ axis, $\eta=\pi$. At $h=\pi/2$ and $k=2.4$ no coherent state stays in an
-island at this $j$ (the best one reaches $F_{\rm late}\approx0.38$). At $h=\num{Hval}$ the islands are large enough to
-hold a coherent state, and the chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere. Imperfection:
-$\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ (small, medium, large; see \cref{sec:res-imp}), one realization of
-the $r_{il}$, $r_i$ (random seed $\num{ImpSeed}$).
+\Cref{tab:params} lists the fixed values used in all results. Only three things are varied: the initial direction
+$(\theta_0,\phi_0)$ in the scan of \cref{sec:scan}, the rotation angle $\eta$ and the rotation axis ($x$, $y$ or $z$)
+in one figure, and the imperfection strength $\lambda$ in \cref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
+$F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle S^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
+islands are large enough to hold a coherent state of spin $j=\num{Jval}$, and the chaotic sea covers a fraction
+$\num{ChaoticFraction}$ of the sphere.
+
+\begin{table}
+\caption{Fixed parameters.}
+\label{tab:params}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+quantity & value\\
+\hline
+kick angle & $h=\num{Hval}$\\
+torsion strength & $k=\num{Kval}$\\
+number of qubits & $N_q=\num{NqVal}$ ($j=N_q/2=\num{Jval}$, $\varepsilon=k/N_q=\num{EpsVal}$)\\
+coupling & $1/4$\\
+Lyapunov exponent & $N_\Lambda=\num{Nlyap}$ kicks\\
+scan & $\num{NthetaScan}\times\num{NphiScan}$ directions, $t_{\rm scan}=\num{Tscan}$\\
+selection & $\Lambda<\num{LamRegular}$ (island), $\Lambda>\num{LamChaotic}$ (sea)\\
+reversal time & $t_r=\num{Tr}$\\
+rotation & qubit 1, $y$ axis, $\eta=\pi$\\
+imperfection & $\lambda=\num{DeltaA},\ \num{DeltaB},\ \num{DeltaC}$, one set of $r_{n_1n_2}$, $r_{n_1}$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
 
 %=====================================================================
 \section{Results}\label{sec:results}
@@ -310,8 +259,8 @@ the $r_{il}$, $r_i$ (random seed $\num{ImpSeed}$).
   \centering
   \figorph[0.9\textwidth]{figures/scan.pdf}
   \caption{Scan of $\num{Ngrid}$ initial coherent states $|\theta_0,\phi_0\rangle$ for $h=\num{Hval}$, $k=\num{Kval}$,
-  $j=\num{Jval}$, i.e.\ $n_q=2j=\num{NqVal}$ ($\varepsilon=\num{EpsVal}$). Each point is plotted at its initial position: azimuth $\phi_0$ (rad,
-  horizontal) and $\cos\theta_0$ (vertical). (a)~Classical Lyapunov exponent $\Lambda$ (per kick) from $N_\Lambda=\num{Nlyap}$
+  $j=\num{Jval}$, i.e.\ $N_q=2j=\num{NqVal}$ ($\varepsilon=\num{EpsVal}$). Each point is plotted at its initial position: azimuth $\phi_0$ (rad,
+  horizontal) and $S^z_\cl=\cos\theta_0$ (vertical). (a)~Classical Lyapunov exponent $\Lambda$ (per kick) from $N_\Lambda=\num{Nlyap}$
   kicks. (b)~Fidelity $F$ of the quantum top, averaged over $3t_{\rm scan}/4<t\le t_{\rm scan}$ with
   $t_{\rm scan}=\num{Tscan}$ kicks.
   % (c)~Participation ratio $P$ averaged over the same window, divided by its maximum
@@ -334,7 +283,7 @@ The sea state has $F_{\rm late}=\num{SeaFlate}$, close to $1/(2j+1)=\num{Frandom
 Its Ehrenfest time is $t_E=\num{SeaTehrenfest}$ kicks, so $t_{\rm scan}=\num{SeaTscanOverTe}\,t_E$.
 
 \begin{table}
-\caption{The two selected initial states ($h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$, $n_q=2j=\num{NqVal}$, $t_{\rm scan}=\num{Tscan}$).}
+\caption{The two selected initial states ($h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$, $N_q=2j=\num{NqVal}$, $t_{\rm scan}=\num{Tscan}$).}
 \label{tab:states}
 \begin{ruledtabular}
 \begin{tabular}{lcc}
@@ -363,7 +312,7 @@ $F_{\rm late}$ & $\num{IslandFlate}$ & $\num{SeaFlate}$ \\
   \centering
   \figorph[0.6\textwidth]{figures/scan_series.pdf}
   \caption{Quantum top, $\psi(t)=U_\qm^t|\theta_0,\phi_0\rangle$, for $h=\num{Hval}$, $k=\num{Kval}$, $j=\num{Jval}$
-  ($n_q=2j=\num{NqVal}$).
+  ($N_q=2j=\num{NqVal}$).
   Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Fidelity $F(t)$; dotted line: $1/(2j+1)$.
   % (b)~Participation ratio $P(t)$; dotted line: $j+1$. Gray bands: early and late averaging windows.
@@ -382,9 +331,9 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
 \begin{figure*}
   \centering
   \figorph[0.9\textwidth]{figures/echo_fidelity.pdf}
-  \caption{Butterfly echo on the qubit chain, $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$
-  ($k=\num{Kval}$), $J_{il}=1/4$: fidelity $F(t)$ versus time $t$ (kicks). $t_r=\num{Tr}$ forward steps (until the
-  dotted vertical line), rotation of qubit $i_{\rm flip}=\num{Iflip}$ about the $\num{FlipAxis}$ axis by $\eta=\pi$, then
+  \caption{Butterfly echo on the qubit chain, $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$
+  ($k=\num{Kval}$), coupling $1/4$: fidelity $F(t)$ versus time $t$ (kicks). $t_r=\num{Tr}$ forward steps (until the
+  dotted vertical line), rotation of qubit 1 about the $y$ axis by $\eta=\pi$, then
   $t_r$ backward steps. Circles: with the rotation; dashed: without it. Blue: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$.
   Horizontal dotted line: $1/(2j+1)$. (a)~Linear, (b)~logarithmic scale.}
@@ -395,11 +344,11 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
   \centering
   \figorph[\textwidth]{figures/echo_husimi.pdf}
   \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$
-  ($t_r=\num{Tr}$ kicks) for the echo of \cref{fig:echo}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$,
-  qubit $i_{\rm flip}=\num{Iflip}$ rotated about the $\num{FlipAxis}$ axis by $\eta=\pi$ at $t_r$. Top: island state
+  ($t_r=\num{Tr}$ kicks) for the echo of \cref{fig:echo}: $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$,
+  qubit 1 rotated about the $y$ axis by $\eta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
-  $\cos\theta$; color: $Q$, same scale in each row. After the rotation the symmetric part has weight $w_S<1$, so $Q$ is
+  $S^z_\cl=\cos\theta$; color: $Q$, same scale in each row. After the rotation the symmetric part has weight $w_S<1$, so $Q$ is
   fainter.}
   \label{fig:husimi}
 \end{figure*}
@@ -409,17 +358,17 @@ $300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few ki
   \figorph[\textwidth]{figures/echo_husimi_log.pdf}
   \caption{Same as \cref{fig:husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in each row
   (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
-  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit $i_{\rm flip}=\num{Iflip}$
-  rotated about the $\num{FlipAxis}$ axis by $\eta=\pi$ at $t_r$. Top: island state
+  $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $t_r=\num{Tr}$ kicks, qubit 1
+  rotated about the $y$ axis by $\eta=\pi$ at $t_r$. Top: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; bottom: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
-  $\cos\theta$.}
+  $S^z_\cl=\cos\theta$.}
   \label{fig:husimi-log}
 \end{figure*}
 
 \begin{table}
-\caption{Butterfly echo on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$, qubit $\num{Iflip}$ rotated about
-the $\num{FlipAxis}$ axis by $\eta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
+\caption{Butterfly echo on the qubit chain ($N_q=\num{NqVal}$, $t_r=\num{Tr}$, qubit 1 rotated about
+the $y$ axis by $\eta=\pi$). Predictions from \cref{eq:Fecho,eq:wSpred}.}
 \label{tab:echo}
 \begin{ruledtabular}
 \begin{tabular}{lcc}
@@ -442,14 +391,25 @@ $10^{-11}$. With the rotation:
         until $2t_r$: $F(2t_r)=\num{IslandFecho}$;
   \item the sea state has $F$ near $1/(2j+1)$ already at $t_r$ and does not come back: $F(2t_r)=\num{SeaFecho}$.
 \end{itemize}
-Both values agree with \cref{eq:Fecho}. The island echo is not close to one, because for $\eta=\pi$ it is
+Since $U_r=\gamma\,U_\qb^\dagger$ (\cref{eq:Ur}), the forward and backward steps cancel around the rotation, and the
+echo is
+\begin{equation}\label{eq:Fecho}
+  F(2t_r) = |\langle\psi(t_r)|R|\psi(t_r)\rangle|^2
+  = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\langle\sigma^y_1\rangle^2 ,
+\end{equation}
+where $\langle\sigma^y_1\rangle$ is the $y$ component of qubit 1 at $t_r$ (for a rotation about $x$ or $z$, $\sigma^y_1$
+is replaced by $\sigma^x_1$ or $\sigma^z_1$). Both values agree with \cref{eq:Fecho}. The island echo is not close to one, because for $\eta=\pi$ it is
 $\langle\sigma^y_1\rangle^2$ at $t_r$, which depends on where the island state points at that time.
 
 The Husimi snapshots (\cref{fig:husimi}) show the same contrast. The island state stays a compact spot during the forward
 steps, and after the backward steps it is back at its starting point, but fainter. The sea state is spread over the
 sphere at $t_r/2$ and $t_r$, and the backward steps do not bring it back. After the rotation $w_S=\num{IslandSymWeight}$
 (island) and $\num{SeaSymWeight}$ (sea): most of the state has left the symmetric states, which have no classical
-counterpart in the kicked top. Both values agree with \cref{eq:wSpred}.
+counterpart in the kicked top. Right after the rotation
+\begin{equation}\label{eq:wSpred}
+  w_S = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\frac{\langle (S^y_\qb)^2\rangle}{j^2},
+\end{equation}
+with $\langle (S^y_\qb)^2\rangle$ taken at $t_r$, and the backward steps do not change $w_S$. Both values agree with \cref{eq:wSpred}.
 
 \Cref{fig:husimi-log} shows the same snapshots on a logarithmic color scale. For the island state the largest $Q$ stays
 at the starting point at all five times, and over most of the sphere $Q$ is two to three decades smaller. For the sea
@@ -460,9 +420,9 @@ zeros of $Q$.
   \centering
   \figorph[\textwidth]{figures/echo_spin.pdf}
   \caption{Total spin of the qubit chain during the butterfly echo of \cref{fig:echo}: $\langle S^x_\qb\rangle/j$,
-  $\langle S^y_\qb\rangle/j$ and $\langle S^z_\qb\rangle/j$ versus time $t$ (kicks), $n_q=\num{NqVal}$ ($j=\num{Jval}$),
+  $\langle S^y_\qb\rangle/j$ and $\langle S^z_\qb\rangle/j$ versus time $t$ (kicks), $N_q=\num{NqVal}$ ($j=\num{Jval}$),
   $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$). $t_r=\num{Tr}$ forward steps (until the dotted vertical
-  line), rotation of qubit $i_{\rm flip}=\num{Iflip}$ about the $\num{FlipAxis}$ axis by $\eta=\pi$, then $t_r$ backward
+  line), rotation of qubit 1 about the $y$ axis by $\eta=\pi$, then $t_r$ backward
   steps. Solid: with the rotation; dashed: without it. Blue: island state
   $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$.}
   \label{fig:echo-spin}
@@ -477,8 +437,7 @@ the rotation both states return to the starting value at $t=2t_r$. With the rota
 \begin{figure*}
   \centering
   \figorph[0.55\textwidth]{figures/echo_scans.pdf}
-  \caption{Echo $F(2t_r)$ on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, rotated qubit
-  $i_{\rm flip}=\num{Iflip}$). Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$;
+  \caption{Echo $F(2t_r)$ on the qubit chain ($N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, rotated qubit 1). Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$;
   red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. $F(2t_r)$ versus rotation angle $\eta$ (rad) for rotations
   about $x$ (circles), $y$ (squares) and $z$ (triangles) at $t_r=\num{Tr}$ kicks; lines: \cref{eq:Fecho}.}
   \label{fig:echo-scans}
@@ -492,18 +451,18 @@ $z$, but $0.24$ for the rotation about $x$, because qubit 1 happens to point mos
 \clearpage
 \subsection{Imperfection}\label{sec:res-imp}
 
-Here the echo has no rotation. Instead the chain has the static imperfection of \cref{eq:imp} with strength $\delta$, and the
-backward steps use \cref{eq:Urimp}. We first tried $\delta=10^{-6}$, $10^{-4}$, $10^{-2}$. For $10^{-6}$ and $10^{-4}$ both
-states return almost perfectly, $F(2t_r)>0.999$ ($\delta=10^{-4}$ is the left edge of \cref{fig:imp-scans}), so these two values show the same behavior. We
-therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small, medium and large imperfection. Between them $\delta$ grows by a factor of four.
+Here the echo has no rotation. Instead the chain has the static imperfection of \cref{eq:Himp} with strength $\lambda$, and the
+backward steps use \cref{eq:Urimp}. We first tried $\lambda=10^{-6}$, $10^{-4}$, $10^{-2}$. For $10^{-6}$ and $10^{-4}$ both
+states return almost perfectly, $F(2t_r)>0.999$ ($\lambda=10^{-4}$ is the left edge of \cref{fig:imp-scans}), so these two values show the same behavior. We
+therefore use $\lambda=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small, medium and large imperfection. Between them $\lambda$ grows by a factor of four.
 
 \begin{figure*}
   \centering
   \figorph[0.9\textwidth]{figures/imp_fidelity.pdf}
-  \caption{Echo with an imperfection and without rotation on the qubit chain, $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$): fidelity $F(t)$ versus time $t$
+  \caption{Echo with an imperfection and without rotation on the qubit chain, $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$): fidelity $F(t)$ versus time $t$
   (kicks). $t_r=\num{Tr}$ forward steps (until the dotted vertical line), then $t_r$ backward steps, with
-  $J_{il}=1/4+\delta r_{il}$ and $h_i=h+\delta r_i$ (one fixed random realization). Solid: $\delta=\num{DeltaA}$;
-  dashed: $\delta=\num{DeltaB}$; dotted: $\delta=\num{DeltaC}$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal dotted line: $1/(2j+1)$.
+  couplings $1/4+\lambda r_{n_1n_2}$ and kick angles $h+\lambda r_{n_1}$ (one fixed random realization). Solid: $\lambda=\num{DeltaA}$;
+  dashed: $\lambda=\num{DeltaB}$; dotted: $\lambda=\num{DeltaC}$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal dotted line: $1/(2j+1)$.
   (a)~Linear, (b)~logarithmic scale.}
   \label{fig:imp}
 \end{figure*}
@@ -512,11 +471,11 @@ therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small
   \centering
   \figorph[0.6\textwidth]{figures/imp_husimi.pdf}
   \caption{Husimi distribution $Q$ of the symmetric part of the chain state at $t=0,\ t_r,\ 2t_r$
-  ($t_r=\num{Tr}$ kicks) for the echo with an imperfection of \cref{fig:imp}: $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), no rotation.
-  Three pairs of rows, from top to bottom $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$. In each pair: top row island
+  ($t_r=\num{Tr}$ kicks) for the echo with an imperfection of \cref{fig:imp}: $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), no rotation.
+  Three pairs of rows, from top to bottom $\lambda=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$. In each pair: top row island
   state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$, bottom row sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$. Horizontal axis: $\phi$ (rad); vertical axis:
-  $\cos\theta$; color: $Q$, same scale in each row.}
+  $S^z_\cl=\cos\theta$; color: $Q$, same scale in each row.}
   \label{fig:imp-husimi}
 \end{figure*}
 
@@ -525,18 +484,18 @@ therefore use $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$ as the small
   \figorph[0.6\textwidth]{figures/imp_husimi_log.pdf}
   \caption{Same as \cref{fig:imp-husimi}, with a logarithmic color scale: $Q$ from $10^{-6}$ times the largest value in
   each row (dark) to that largest value (yellow). Values below $10^{-6}$ times the largest value have the darkest color.
-  $n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$ kicks, no rotation.
-  Rows as in \cref{fig:imp-husimi}: for each $\delta$ first the island state, then the sea state. Horizontal axis: $\phi$ (rad); vertical axis: $\cos\theta$.}
+  $N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$ kicks, no rotation.
+  Rows as in \cref{fig:imp-husimi}: for each $\lambda$ first the island state, then the sea state. Horizontal axis: $\phi$ (rad); vertical axis: $S^z_\cl=\cos\theta$.}
   \label{fig:imp-husimi-log}
 \end{figure*}
 
 \begin{table}
-\caption{Echo with an imperfection and without rotation on the qubit chain ($n_q=\num{NqVal}$, $t_r=\num{Tr}$).}
+\caption{Echo with an imperfection and without rotation on the qubit chain ($N_q=\num{NqVal}$, $t_r=\num{Tr}$).}
 \label{tab:imp}
 \begin{ruledtabular}
 \begin{tabular}{lcccccc}
  & \multicolumn{3}{c}{island} & \multicolumn{3}{c}{sea} \\
-$\delta$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ \\
+$\lambda$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ & $\num{DeltaA}$ & $\num{DeltaB}$ & $\num{DeltaC}$ \\
 \hline
 $F(t_r)$ & $\num{IslandImpFtrA}$ & $\num{IslandImpFtrB}$ & $\num{IslandImpFtrC}$ & $\num{SeaImpFtrA}$ & $\num{SeaImpFtrB}$ & $\num{SeaImpFtrC}$ \\
 $F(2t_r)$ & $\num{IslandImpFechoA}$ & $\num{IslandImpFechoB}$ & $\num{IslandImpFechoC}$ & $\num{SeaImpFechoA}$ & $\num{SeaImpFechoB}$ & $\num{SeaImpFechoC}$ \\
@@ -546,26 +505,26 @@ $w_S(2t_r)$ & $\num{IslandImpSymWeightA}$ & $\num{IslandImpSymWeightB}$ & $\num{
 \end{table}
 
 \Cref{fig:imp} and \cref{tab:imp} compare the two states. During the forward steps the imperfection changes almost nothing:
-$F(t_r)$ is the same for the three $\delta$, about $0.9$ for the island state and about $0.01$ for the sea state. The
+$F(t_r)$ is the same for the three $\lambda$, about $0.9$ for the island state and about $0.01$ for the sea state. The
 difference appears in the backward steps, where the coupling errors act $(2\pi-\varepsilon)/\varepsilon\approx52$ times
 longer than in the forward steps:
 \begin{itemize}
-  \item small imperfection, $\delta=\num{DeltaA}$: both states return, $F(2t_r)=\num{IslandImpFechoA}$ (island) and
+  \item small imperfection, $\lambda=\num{DeltaA}$: both states return, $F(2t_r)=\num{IslandImpFechoA}$ (island) and
         $\num{SeaImpFechoA}$ (sea);
-  \item medium imperfection, $\delta=\num{DeltaB}$: the island state still returns, $F(2t_r)=\num{IslandImpFechoB}$; the sea
+  \item medium imperfection, $\lambda=\num{DeltaB}$: the island state still returns, $F(2t_r)=\num{IslandImpFechoB}$; the sea
         state returns only half, $F(2t_r)=\num{SeaImpFechoB}$;
-  \item large imperfection, $\delta=\num{DeltaC}$: the island state keeps $F(2t_r)=\num{IslandImpFechoC}$; the sea state does
+  \item large imperfection, $\lambda=\num{DeltaC}$: the island state keeps $F(2t_r)=\num{IslandImpFechoC}$; the sea state does
         not return, $F(2t_r)=\num{SeaImpFechoC}$, close to $1/(2j+1)$.
 \end{itemize}
 So the same imperfection spoils the echo of the sea state much more than that of the island state.
 
-The Husimi snapshots (\cref{fig:imp-husimi}) show this directly. The forward steps look the same for all $\delta$: the
+The Husimi snapshots (\cref{fig:imp-husimi}) show this directly. The forward steps look the same for all $\lambda$: the
 island state stays a compact spot, and the sea state spreads over the sphere. At $2t_r$ the island state is back at its
-starting point for all three $\delta$, only fainter for $\delta=\num{DeltaC}$. The sea state is back at its starting point
-for $\delta=\num{DeltaA}$, partly back for $\delta=\num{DeltaB}$, and not back for $\delta=\num{DeltaC}$. The fainter $Q$
+starting point for all three $\lambda$, only fainter for $\lambda=\num{DeltaC}$. The sea state is back at its starting point
+for $\lambda=\num{DeltaA}$, partly back for $\lambda=\num{DeltaB}$, and not back for $\lambda=\num{DeltaC}$. The fainter $Q$
 comes from leakage out of the symmetric states, $w_S(2t_r)<1$ in \cref{tab:imp}, because the errors differ from qubit
 to qubit. The logarithmic scale (\cref{fig:imp-husimi-log}) shows that at $2t_r$ the island state still has its largest
-$Q$ at the starting point for all $\delta$, while for the sea state with $\delta=\num{DeltaC}$ $Q$ remains spread over
+$Q$ at the starting point for all $\lambda$, while for the sea state with $\lambda=\num{DeltaC}$ $Q$ remains spread over
 the sphere.
 
 \begin{figure*}
@@ -573,30 +532,30 @@ the sphere.
   \figorph[\textwidth]{figures/imp_spin.pdf}
   \caption{Total spin of the qubit chain during the echo with an imperfection and without rotation of \cref{fig:imp}:
   $\langle S^x_\qb\rangle/j$, $\langle S^y_\qb\rangle/j$ and $\langle S^z_\qb\rangle/j$ versus time $t$ (kicks),
-  $n_q=\num{NqVal}$ ($j=\num{Jval}$), $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$
-  (dotted vertical line). Solid: $\delta=\num{DeltaA}$; dashed: $\delta=\num{DeltaB}$; dotted: $\delta=\num{DeltaC}$.
+  $N_q=\num{NqVal}$ ($j=\num{Jval}$), $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$), $t_r=\num{Tr}$
+  (dotted vertical line). Solid: $\lambda=\num{DeltaA}$; dashed: $\lambda=\num{DeltaB}$; dotted: $\lambda=\num{DeltaC}$.
   Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state
   $(\num{SeaThetaZero},\num{SeaPhiZero})$.}
   \label{fig:imp-spin}
 \end{figure*}
 
 \Cref{fig:imp-spin} shows the total spin for the three imperfection strengths. The forward steps are the same as in
-\cref{fig:echo-spin}, since $\delta$ is small. At $t=2t_r$ the length $|\langle\bm S_\qb\rangle|/j$ is 1.00, 0.96 and
-0.62 for the island state and 0.96, 0.57 and 0.27 for the sea state, for $\delta=\num{DeltaA}$, $\num{DeltaB}$ and
+\cref{fig:echo-spin}, since $\lambda$ is small. At $t=2t_r$ the length $|\langle\bm S_\qb\rangle|/j$ is 1.00, 0.96 and
+0.62 for the island state and 0.96, 0.57 and 0.27 for the sea state, for $\lambda=\num{DeltaA}$, $\num{DeltaB}$ and
 $\num{DeltaC}$.
 
 \begin{figure*}
   \centering
   \figorph[0.55\textwidth]{figures/imp_scans.pdf}
-  \caption{Echo with an imperfection and without rotation on the qubit chain ($n_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$ ($k=\num{Kval}$)), one fixed random realization of
-  $r_{il}$, $r_i$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. $F(2t_r)$ versus imperfection strength
-  $\delta$ (logarithmic axis) at $t_r=\num{Tr}$ kicks; dotted vertical lines: $\delta=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$.}
+  \caption{Echo with an imperfection and without rotation on the qubit chain ($N_q=\num{NqVal}$, $h=\num{Hval}$, $\varepsilon=\num{EpsVal}$, $k=\num{Kval}$), one fixed random realization of
+  $r_{n_1n_2}$, $r_{n_1}$. Blue: island state $(\theta_0,\phi_0)=(\num{IslandThetaZero},\num{IslandPhiZero})$; red: sea state $(\num{SeaThetaZero},\num{SeaPhiZero})$. $F(2t_r)$ versus imperfection strength
+  $\lambda$ (logarithmic axis) at $t_r=\num{Tr}$ kicks; dotted vertical lines: $\lambda=\num{DeltaA}$, $\num{DeltaB}$, $\num{DeltaC}$.}
   \label{fig:imp-scans}
 \end{figure*}
 
-\Cref{fig:imp-scans} shows how the echo depends on $\delta$. For $\delta\le10^{-4}$ (left edge of the plot) both states
-return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\delta=4\times10^{-3}$ for the sea state and near
-$\delta=1.6\times10^{-2}$ for the island state, about four times larger. For $\delta\ge3\times10^{-2}$ neither state
+\Cref{fig:imp-scans} shows how the echo depends on $\lambda$. For $\lambda\le10^{-4}$ (left edge of the plot) both states
+return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\lambda=4\times10^{-3}$ for the sea state and near
+$\lambda=1.6\times10^{-2}$ for the island state, about four times larger. For $\lambda\ge3\times10^{-2}$ neither state
 returns.
 
 \end{document}

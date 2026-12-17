@@ -25,20 +25,8 @@
 %=====================================================================
 \section{Model and methods}\label{sec:models}
 
-The aim of this work is to compare two initial states of the kicked top under a butterfly echo: one that starts in a
-stable island of the classical phase space, and one that starts in the chaotic sea. In a butterfly echo the system is
-evolved forward, disturbed by a small local change, and evolved backward. If the backward evolution undoes the forward
-one, the return to the initial state measures only the effect of the local change. To set this up we need three things.
-First, a classical picture that tells us where the islands and the chaotic sea are. Second, a quantum version of the
-same top, in which an initial state is a wave packet placed at a chosen point of that phase space. Third, a system in
-which a single local degree of freedom can be changed and in which the evolution can be reversed exactly; for this we
-use a chain of qubits. We describe these three models in turn, then the quantities we measure, how the two initial
-states are chosen, the echo protocol, and finally a test of the echo with static errors.
-
-In all three models time $t$ is counted in kicks, $t=0,1,2,\dots$, the period between two kicks is the unit of time
-($T=1$), and $\hbar=1$. Each Hamiltonian has the same two parts: a torsion proportional to the square of the $z$
-component of the spin, which acts all the time, and a rotation about the $x$ axis, which acts as a short kick at every
-integer time. The kicks are written with the Dirac delta function $\delta(t-n)$, where $n$ runs over all integers.
+We use three models in this work: the classical kicked top, the quantum kicked top, and a chain of qubits that is
+kicked in the same way as the top.
 
 \subsection{Classical kicked top}\label{sec:cl}
 
@@ -90,7 +78,7 @@ the state with $S^z_\qm=j$ rotated to that direction,
   \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle ,
 \end{equation}
 where $S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$. It is the quantum state closest to a classical point, with an
-area of about $4\pi/(2j+1)$ on the sphere.
+area of $4\pi/(2j+1)$ on the sphere.
 
 \subsection{Qubit chain and exact time reversal}\label{sec:qubit}
 
@@ -112,7 +100,7 @@ the Hamiltonian is
 \begin{equation}\label{eq:Hqb2}
   H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n),
 \end{equation}
-which has the same form as \eref{eq:Hqm} with $\varepsilon=k/(2j)=k/N_q$. $H_\qb$ does not change when two qubits are
+which has the same form as \eref{eq:Hqm} with $\varepsilon=kT/(2j)=k/N_q$. $H_\qb$ does not change when two qubits are
 exchanged, so the states that are symmetric under all exchanges stay symmetric. These states have total spin $j=N_q/2$
 and are the states $|j,m\rangle$ with $S^z_\qb=m$; in them the chain is exactly the quantum top of
 \sref{sec:qm}. The coherent state \eref{eq:coh} is the product state in which every qubit points in the direction
@@ -134,6 +122,11 @@ $2\pi-\varepsilon$ acts as $U_H(\varepsilon)^\dagger$. The backward step is
 A chain that starts in $\psi(0)$, makes $t_r$ forward steps with $U_\qb$ and then $t_r$ backward steps with $U_r$ ends
 in $\psi(2t_r)=\gamma^{t_r}\psi(0)$, its initial state up to a phase. Any loss of return in the echoes below is
 therefore caused by the change we make, not by the reversal.
+
+In all three models time $t$ is counted in kicks, $t=0,1,2,\dots$, the period between two kicks is the unit of time
+($T=1$), and $\hbar=1$. Each Hamiltonian has the same two parts: a torsion proportional to the square of the $z$
+component of the spin, which acts all the time, and a rotation about the $x$ axis, which acts as a short kick at every
+integer time. The kicks are written with the Dirac delta function $\delta(t-n)$, where $n$ runs over all integers.
 
 \subsection{Measured quantities}\label{sec:quantities}
 
@@ -186,24 +179,7 @@ forward for $t_r$ steps with $U_\qb$. At $t=t_r$ qubit 1 is rotated by the angle
 \begin{equation}\label{eq:R}
   R = e^{-i\eta\sigma^y_1/2},
 \end{equation}
-and the chain is then evolved backward for $t_r$ steps with $U_r$. Without the rotation the state returns exactly
-(\sref{sec:qubit}). With it, \eref{eq:Ur} moves all the dynamics into the single time $t_r$, and the echo is
-\begin{equation}\label{eq:Fecho}
-  F(2t_r) = |\langle\psi(t_r)|R|\psi(t_r)\rangle|^2
-  = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\langle\sigma^y_1\rangle^2 ,
-\end{equation}
-where $\langle\sigma^y_1\rangle$ is the $y$ component of qubit 1 at $t_r$. For $\eta=\pi$ the echo is large if qubit 1
-still points along $\pm y$ at $t_r$ and small if its spin has been lost to the rest of the chain. This is how the echo
-tells the two states apart: in the island state all qubits keep pointing along the classical vector $\bm S_\cl$,
-while in the sea state the state spreads and a single qubit loses its direction. The part of the state that stays
-symmetric is, from \eref{eq:wS}, $w_S=1$ before the rotation and
-\begin{equation}\label{eq:wSpred}
-  w_S = \cos^2\frac\eta2 + \sin^2\frac\eta2\,\frac{\langle (S^y_\qb)^2\rangle}{j^2}
-\end{equation}
-after it, with $\langle (S^y_\qb)^2\rangle$ taken at $t_r$; the backward steps do not change it. We record $F(t)$ and
-$\langle S^a_\qb\rangle/j$ for $0\le t\le2t_r$, and $Q$ at $t=0,\ t_r/2,\ t_r,\ 3t_r/2,\ 2t_r$. In one figure only, we
-vary $\eta$ from $0$ to $\pi$ and rotate qubit 1 about the $x$, $y$ or $z$ axis, with $\sigma^y_1$ in \eref{eq:R}
-replaced by $\sigma^x_1$ or $\sigma^z_1$.
+and the chain is then evolved backward for $t_r$ steps with $U_r$. Without the rotation the state returns exactly (\sref{sec:qubit}).
 
 \subsection{Imperfection}\label{sec:imp}
 
@@ -231,14 +207,14 @@ $2\pi-\varepsilon$:
 \end{equation}
 The errors $\lambda r_{n_1}$ in the kicks keep their sign, and the coupling errors $\lambda r_{n_1n_2}$ act for a time
 $2\pi-\varepsilon$ instead of $\varepsilon$, so $U^\lambda_rU^\lambda\neq1$ and $F(2t_r)<1$ for $\lambda\neq0$. The
-errors differ from qubit to qubit, so here too $w_S<1$. We record the same quantities as for the butterfly echo, with
-$Q$ at $t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
+errors differ from qubit to qubit, so here too $w_S<1$. We record $F(t)$, $\langle S^a_\qb\rangle/j$ and $w_S$ for $0\le t\le2t_r$, $Q$ at
+$t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
 
 \subsection{Parameters}\label{sec:params}
 
 \Tref{tab:params} lists the fixed values used in all results. Only three things are varied: the initial direction
-$(\theta_0,\phi_0)$ in the scan of \sref{sec:scan}, the rotation angle $\eta$ and axis in the one rotation-scan
-figure, and the imperfection strength $\lambda$ in \sref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
+$(\theta_0,\phi_0)$ in the scan of \sref{sec:scan}, the rotation angle $\eta$ and the rotation axis ($x$, $y$ or $z$)
+in one figure, and the imperfection strength $\lambda$ in \sref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
 $F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle S^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
 islands are large enough to hold a coherent state of spin $j=\num{Jval}$, and the chaotic sea covers a fraction
 $\num{ChaoticFraction}$ of the sphere.

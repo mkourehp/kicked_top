@@ -175,8 +175,8 @@ def echo_fidelity():
         f = load(f"{run}/chain/fidelity.dat")
         g = load(f"{run}/chain_no_flip/fidelity.dat")
         for ax in axes:
-            ax.plot(f[:, 0], f[:, 1], "o-", color=color, ms=2.5, lw=1, label=f"{label}, flip")
-            ax.plot(g[:, 0], g[:, 1], "--", color=color, lw=1, label=f"{label}, no flip")
+            ax.plot(f[:, 0], f[:, 1], "o-", color=color, ms=2.5, lw=1, label=f"{label}, rotation")
+            ax.plot(g[:, 0], g[:, 1], "--", color=color, lw=1, label=f"{label}, no rotation")
     for ax in axes:
         ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
         ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=0.8)
@@ -274,7 +274,7 @@ def echo_spin():
     """Fig. [fig:echo-spin]: total-spin expectation values of the chain during the butterfly echo, with and without flip."""
     curves = []
     for run, label, color in STATES:
-        curves += [(f"{run}/chain", color, "-", f"{label}, flip"), (f"{run}/chain_no_flip", color, "--", f"{label}, no flip")]
+        curves += [(f"{run}/chain", color, "-", f"{label}, rotation"), (f"{run}/chain_no_flip", color, "--", f"{label}, no rotation")]
     spin_panels(curves, "echo_spin.pdf")
 
 
@@ -300,7 +300,7 @@ def echo_scans():
                 ax.plot(v[:, 0], v[:, 2], "-", color=color, lw=0.6)
     ax.set_xticks([0, np.pi / 4, np.pi / 2, 3 * np.pi / 4, np.pi],
                   ["0", r"$\pi/4$", r"$\pi/2$", r"$3\pi/4$", r"$\pi$"])
-    ax.set_xlabel(r"flip angle $\eta$ (rad)")
+    ax.set_xlabel(r"rotation angle $\eta$ (rad)")
     ax.set_ylabel("$F(2t_r)$")
     ax.set_ylim(0, 1.05)
     ax.set_title(f"$t_r = {T_R}$")
@@ -309,7 +309,7 @@ def echo_scans():
 
 
 def delta_label(d):
-    return rf"$\delta={d:g}$"
+    return rf"$\lambda={d:g}$"
 
 
 def imp_fidelity():
@@ -354,7 +354,7 @@ def imp_scans():
     for d in deltas():
         ax.axvline(d, color="0.6", ls=":", lw=0.8)
     ax.set_xlim(1e-4, 1e-1)
-    ax.set_xlabel(r"$\delta$")
+    ax.set_xlabel(r"$\lambda$")
     ax.set_ylabel("$F(2t_r)$")
     ax.set_ylim(0, 1.05)
     ax.set_title(f"$t_r = {T_R}$")
