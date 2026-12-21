@@ -170,40 +170,76 @@ def scan_series():
 
 def echo_fidelity():
     """Fig. [fig:echo]: chain fidelity F(t), forward to t_r, rotation, backward to 2 t_r; with and without rotation.
-    (a), (b): all kicks; (c), (d): the last ZOOM kicks."""
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6.6))
+    Insets: the last ZOOM kicks."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
     for run, label, color in STATES:
         f = load(f"{run}/chain/fidelity.dat")
         g = load(f"{run}/chain_no_flip/fidelity.dat")
-        for ax in axes.flat:
+        for ax in axes:
             ax.plot(f[:, 0], f[:, 1], "o-", color=color, ms=2.5, lw=1, label=f"{label}, rotation")
             ax.plot(g[:, 0], g[:, 1], "o--", color=color, ms=2.5, mfc="none", lw=1, label=f"{label}, no rotation")
-    for ax in axes.flat:
-        ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
-        ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=0.8)
-        ax.set_xlabel("$t$ (kicks)")
-        ax.set_ylabel("$F(t)$")
-    for ax in axes[0]:
-        ax.set_xlim(0, 2 * T_R)
-    for ax in axes[1]:
-        ax.set_xlim(2 * T_R - ZOOM, 2 * T_R)
-        ax.set_xticks(range(2 * T_R - ZOOM, 2 * T_R + 1))
-    for ax in axes[:, 0]:
-        ax.set_ylim(0, 1.05)
-    axes[0, 0].set_ylim(0, 1.45)
-    for ax in axes[:, 1]:
-        ax.set_yscale("log")
-        ax.set_ylim(1e-6, 2)
-    axes[0, 0].set_title("(a) linear scale")
-    axes[0, 1].set_title("(b) logarithmic scale")
-    axes[1, 0].set_title(f"(c) linear scale, last {ZOOM} kicks")
-    axes[1, 1].set_title(f"(d) logarithmic scale, last {ZOOM} kicks")
-    axes[0, 0].legend(fontsize=7, ncol=2, loc="upper center", framealpha=0.9)
-    fig.tight_layout()
+    fidelity_axes(axes, ymax=1.45)
+    axes[0].legend(fontsize=7, ncol=2, loc="upper left", framealpha=0.9)
     fig.savefig(FIG_DIR / "echo_fidelity.pdf", dpi=200)
 
 
+def zoom_inset(ax, ylim, log=False, hline=None):
+    """Inset with the last ZOOM kicks of the lines already in ax, placed right of t = 2 t_r, where ax has no data;
+    the zoomed range is shaded in ax."""
+    ins = ax.inset_axes(INSET_BOUNDS)
+    for l in ax.get_lines():
+        ins.plot(*l.get_data(), ls=l.get_linestyle(), marker=l.get_marker(), ms=l.get_markersize(),
+                 mfc=l.get_markerfacecolor(), color=l.get_color(), lw=l.get_linewidth())
+    if hline is not None:
+        ins.axhline(hline[0], color=hline[1], ls=hline[2], lw=0.8)
+    ins.set_xlim(2 * T_R - ZOOM, 2 * T_R)
+    ins.set_xticks(range(2 * T_R - ZOOM, 2 * T_R + 1))
+    if log:
+        ins.set_yscale("log")
+        ins.set_yticks([1e-6, 1e-4, 1e-2, 1])
+    ins.set_ylim(*ylim)
+    ins.tick_params(labelsize=7)
+    ins.set_xlabel("$t$", fontsize=7, labelpad=1)
+    ax.axvspan(2 * T_R - ZOOM, 2 * T_R, color="0.88", lw=0, zorder=0)
+    ax.set_xlim(0, X_MAX * 2 * T_R)
+    ax.set_xticks(range(0, 2 * T_R + 1, 10))
+    ax.spines["top"].set_bounds(0, 2 * T_R)
+    ax.spines["right"].set_visible(False)
+    return ins
+
+
+def legend_below(fig, ax):
+    """One legend row under the panels, so it covers no line."""
+    handles, labels = ax.get_legend_handles_labels()
+    n = len(labels) // len(STATES)
+    order = [k + m * n for k in range(n) for m in range(len(STATES))]  # one row per state
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper center",
+               bbox_to_anchor=(0.5, 0.0), ncol=n, fontsize=7.5, frameon=False)
+
+
+def fidelity_axes(axes, ymax=1.05):
+    """Reference lines, limits, titles and zoom insets of a (linear, log) pair of F(t) panels."""
+    ref = (1 / (2 * J + 1), "k", ":")
+    lims = [(0, 1.05), (1e-6, 2)]
+    for ax, ylim, log in zip(axes, lims, (False, True)):
+        zoom_inset(ax, ylim, log=log, hline=ref)
+        ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
+        ax.hlines(ref[0], 0, 2 * T_R, color=ref[1], ls=ref[2], lw=0.8)
+        ax.set_xlabel("$t$ (kicks)")
+        ax.set_ylabel("$F(t)$")
+    axes[0].set_ylim(0, ymax)
+    axes[1].set_yscale("log")
+    axes[1].set_ylim(1e-6, 2)
+    axes[0].set_title("(a) linear scale", x=TITLE_X)
+    axes[1].set_title("(b) logarithmic scale", x=TITLE_X)
+    fig = axes[0].figure
+    fig.tight_layout()
+
+
 ZOOM = 5
+X_MAX = 1.75  # right end of the time axis in units of 2 t_r; the inset sits in 2 t_r < t < X_MAX 2 t_r
+TITLE_X = 1 / (2 * X_MAX)  # title centered over 0 <= t <= 2 t_r
+INSET_BOUNDS = [0.66, 0.1, 0.32, 0.55]
 LOG_DECADES = 6
 
 
@@ -266,19 +302,19 @@ SPIN_LABELS = [(1, "x"), (2, "y"), (3, "z")]
 def spin_panels(curves, name):
     """<J^x_qubits>/j, <J^y_qubits>/j, <J^z_qubits>/j versus t, one panel per component.
     curves: (directory, color, line style, legend label) per line."""
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.4), sharey=True)
     for run, color, ls, label in curves:
         d = load(f"{run}/total_spin.dat")
         for ax, (col, a) in zip(axes, SPIN_LABELS):
             ax.plot(d[:, 0], d[:, col] / J, ls, color=color, lw=1, label=label)
     for ax, (_, a) in zip(axes, SPIN_LABELS):
+        zoom_inset(ax, (-1.05, 1.05), hline=(0, "0.8", "-"))
         ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
-        ax.axhline(0, color="0.8", lw=0.6)
+        ax.hlines(0, 0, 2 * T_R, color="0.8", lw=0.6)
         ax.set_xlabel("$t$ (kicks)")
-        ax.set_xlim(0, 2 * T_R)
-        ax.set_title(rf"$\langle J^{a}_{{\rm qubits}}\rangle/j$", fontsize=10)
+        ax.set_title(rf"$\langle J^{a}_{{\rm qubits}}\rangle/j$", fontsize=10, x=TITLE_X)
     axes[0].set_ylim(-1.05, 1.05)
-    axes[0].legend(fontsize=6.5, loc="lower left")
+    legend_below(fig, axes[0])
     fig.savefig(FIG_DIR / name, dpi=200)
 
 
@@ -325,25 +361,16 @@ def delta_label(d):
 
 
 def imp_fidelity():
-    """Fig. [fig:imp-echo]: chain fidelity F(t) without flip under static imperfections, one line style per delta."""
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    """Fig. [fig:imp-echo]: chain fidelity F(t) without flip under static imperfections, one line style per delta.
+    Insets: the last ZOOM kicks."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
     for run, label, color in STATES:
         for l, d in enumerate(deltas()):
             f = load(f"{run}/impurity_{l + 1}/fidelity.dat")
             for ax in axes:
                 ax.plot(f[:, 0], f[:, 1], IMP_LINES[l % 3], color=color, lw=1.2, label=f"{label}, {delta_label(d)}")
-    for ax in axes:
-        ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
-        ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=0.8)
-        ax.set_xlabel("$t$ (kicks)")
-        ax.set_xlim(0, 2 * T_R)
-    axes[0].set_ylim(0, 1.05)
-    axes[0].set_ylabel("$F(t)$")
-    axes[0].set_title("(a) linear scale")
-    axes[1].set_yscale("log")
-    axes[1].set_ylim(1e-6, 2)
-    axes[1].set_title("(b) logarithmic scale")
-    axes[0].legend(fontsize=7, loc="lower left")
+    fidelity_axes(axes)
+    legend_below(fig, axes[0])
     fig.savefig(FIG_DIR / "imp_fidelity.pdf", dpi=200)
 
 
