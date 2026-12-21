@@ -95,7 +95,7 @@ def phase_axes(ax, labels=True):
     ax.set_xticks([-np.pi, -np.pi / 2, 0, np.pi / 2, np.pi], [r"$-\pi$", r"$-\pi/2$", "0", r"$\pi/2$", r"$\pi$"])
     if labels:
         ax.set_xlabel(r"$\phi$ (rad)")
-        ax.set_ylabel(r"$S^z_{\rm cl}=\cos\theta$")
+        ax.set_ylabel(r"$J^z_{\rm cl}=\cos\theta$")
 
 
 def mark(ax, size=11):
@@ -123,7 +123,7 @@ def scan_maps():
         mark(ax)
         ax.set_title(title)
         ax.label_outer()
-    axes[0].legend(loc="upper left", fontsize=8, framealpha=0.9)
+    axes[0].legend(loc="lower left", fontsize=8, framealpha=0.9)
     fig.savefig(FIG_DIR / "scan.pdf", dpi=200)
 
 
@@ -169,29 +169,41 @@ def scan_series():
 
 
 def echo_fidelity():
-    """Fig. [fig:echo]: chain fidelity F(t), forward to t_r, flip, backward to 2 t_r; with and without flip."""
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3))
+    """Fig. [fig:echo]: chain fidelity F(t), forward to t_r, rotation, backward to 2 t_r; with and without rotation.
+    (a), (b): all kicks; (c), (d): the last ZOOM kicks."""
+    fig, axes = plt.subplots(2, 2, figsize=(9, 6.6))
     for run, label, color in STATES:
         f = load(f"{run}/chain/fidelity.dat")
         g = load(f"{run}/chain_no_flip/fidelity.dat")
-        for ax in axes:
+        for ax in axes.flat:
             ax.plot(f[:, 0], f[:, 1], "o-", color=color, ms=2.5, lw=1, label=f"{label}, rotation")
-            ax.plot(g[:, 0], g[:, 1], "--", color=color, lw=1, label=f"{label}, no rotation")
-    for ax in axes:
+            ax.plot(g[:, 0], g[:, 1], "o--", color=color, ms=2.5, mfc="none", lw=1, label=f"{label}, no rotation")
+    for ax in axes.flat:
         ax.axvline(T_R, color="0.5", ls=":", lw=0.8)
         ax.axhline(1 / (2 * J + 1), color="k", ls=":", lw=0.8)
         ax.set_xlabel("$t$ (kicks)")
+        ax.set_ylabel("$F(t)$")
+    for ax in axes[0]:
         ax.set_xlim(0, 2 * T_R)
-    axes[0].set_ylim(0, 1.05)
-    axes[0].set_ylabel("$F(t)$")
-    axes[0].set_title("(a) linear scale")
-    axes[1].set_yscale("log")
-    axes[1].set_ylim(1e-6, 2)
-    axes[1].set_title("(b) logarithmic scale")
-    axes[0].legend(fontsize=7, loc="lower left")
+    for ax in axes[1]:
+        ax.set_xlim(2 * T_R - ZOOM, 2 * T_R)
+        ax.set_xticks(range(2 * T_R - ZOOM, 2 * T_R + 1))
+    for ax in axes[:, 0]:
+        ax.set_ylim(0, 1.05)
+    axes[0, 0].set_ylim(0, 1.45)
+    for ax in axes[:, 1]:
+        ax.set_yscale("log")
+        ax.set_ylim(1e-6, 2)
+    axes[0, 0].set_title("(a) linear scale")
+    axes[0, 1].set_title("(b) logarithmic scale")
+    axes[1, 0].set_title(f"(c) linear scale, last {ZOOM} kicks")
+    axes[1, 1].set_title(f"(d) logarithmic scale, last {ZOOM} kicks")
+    axes[0, 0].legend(fontsize=7, ncol=2, loc="upper center", framealpha=0.9)
+    fig.tight_layout()
     fig.savefig(FIG_DIR / "echo_fidelity.pdf", dpi=200)
 
 
+ZOOM = 5
 LOG_DECADES = 6
 
 
@@ -252,7 +264,7 @@ SPIN_LABELS = [(1, "x"), (2, "y"), (3, "z")]
 
 
 def spin_panels(curves, name):
-    """<S^x_qubits>/j, <S^y_qubits>/j, <S^z_qubits>/j versus t, one panel per component.
+    """<J^x_qubits>/j, <J^y_qubits>/j, <J^z_qubits>/j versus t, one panel per component.
     curves: (directory, color, line style, legend label) per line."""
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)
     for run, color, ls, label in curves:
@@ -264,7 +276,7 @@ def spin_panels(curves, name):
         ax.axhline(0, color="0.8", lw=0.6)
         ax.set_xlabel("$t$ (kicks)")
         ax.set_xlim(0, 2 * T_R)
-        ax.set_title(rf"$\langle S^{a}_{{\rm qubits}}\rangle/j$", fontsize=10)
+        ax.set_title(rf"$\langle J^{a}_{{\rm qubits}}\rangle/j$", fontsize=10)
     axes[0].set_ylim(-1.05, 1.05)
     axes[0].legend(fontsize=6.5, loc="lower left")
     fig.savefig(FIG_DIR / name, dpi=200)

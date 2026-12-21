@@ -33,22 +33,22 @@ kicked in the same way as the top.
 The classical top is the limit in which the islands and the chaotic sea are well defined, so we use it to map the phase
 space. Its state is a unit vector,
 \begin{equation}\label{eq:Scl}
-  \bm S_\cl = (S^x_\cl, S^y_\cl, S^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
+  \bm J_\cl = (J^x_\cl, J^y_\cl, J^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
 \end{equation}
 with polar angle $\theta$ and azimuth $\phi$, which moves under the Hamiltonian
 \begin{equation}\label{eq:Hcl}
-  H_\cl(t) = \frac{k}{2}\,(S^z_\cl)^2 + h\,S^x_\cl\sum_{n}\delta(t-n).
+  H_\cl(t) = \frac{k}{2}\,(J^z_\cl)^2 + h\,J^x_\cl\sum_{n}\delta(t-n).
 \end{equation}
 Here $k$ is the strength of the torsion and $h$ is the kick angle. Over one period the vector is first rotated about
-the $x$ axis by the angle $h$ (the kick), and the result is then rotated about the $z$ axis by the angle $k\,S^z_\cl$,
-where $S^z_\cl$ is taken after the kick (the torsion). Because the rotation angle of the torsion depends on the
-position, nearby points can separate quickly. We show the phase space in the coordinates $(\phi, S^z_\cl)$, in which
+the $x$ axis by the angle $h$ (the kick), and the result is then rotated about the $z$ axis by the angle $k\,J^z_\cl$,
+where $J^z_\cl$ is taken after the kick (the torsion). Because the rotation angle of the torsion depends on the
+position, nearby points can separate quickly. We show the phase space in the coordinates $(\phi, J^z_\cl)$, in which
 equal areas on the plot are equal areas on the sphere.
 
-To tell regular from chaotic motion we follow a small deviation $\delta\bm S_\cl$ from a starting point for $N_\Lambda$
+To tell regular from chaotic motion we follow a small deviation $\delta\bm J_\cl$ from a starting point for $N_\Lambda$
 kicks and measure its average growth rate, the Lyapunov exponent
 \begin{equation}\label{eq:lyap}
-  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm S_\cl(N_\Lambda)|}{|\delta\bm S_\cl(0)|}.
+  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm J_\cl(N_\Lambda)|}{|\delta\bm J_\cl(0)|}.
 \end{equation}
 In a stable island the deviation grows at most linearly and $\Lambda\approx0$; in the chaotic sea it grows
 exponentially and $\Lambda>0$.
@@ -56,28 +56,28 @@ exponentially and $\Lambda>0$.
 \subsection{Quantum kicked top}\label{sec:qm}
 
 The echo is a quantum effect, so we need the quantum version of the same top. It is a spin $j$ with spin operators
-$S^x_\qm, S^y_\qm, S^z_\qm$ and Hamiltonian
+$J^x_\qm, J^y_\qm, J^z_\qm$ and Hamiltonian
 \begin{equation}\label{eq:Hqm}
-  H_\qm(t) = \frac{k}{2j}\,(S^z_\qm)^2 + h\,S^x_\qm\sum_{n}\delta(t-n).
+  H_\qm(t) = \frac{k}{2j}\,(J^z_\qm)^2 + h\,J^x_\qm\sum_{n}\delta(t-n).
 \end{equation}
 Integrating over one period gives the Floquet operator, in the same order as the classical map (kick first, then
 torsion),
 \begin{equation}\label{eq:Uqm}
-  U_\qm = e^{-i\varepsilon (S^z_\qm)^2}\,e^{-ihS^x_\qm},\qquad \varepsilon = \frac{kT}{2j} = \frac{k}{2j},
+  U_\qm = e^{-i\varepsilon (J^z_\qm)^2}\,e^{-ihJ^x_\qm},\qquad \varepsilon = \frac{kT}{2j} = \frac{k}{2j},
 \end{equation}
-so that the state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$. If $\bm S_\cl$ in \eref{eq:Hcl} is replaced by
-$\bm S_\qm/j$, one obtains $H_\qm/j$. The vector $\bm S_\qm/j$ has length close to one and a quantum uncertainty of
+so that the state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$. If $\bm J_\cl$ in \eref{eq:Hcl} is replaced by
+$\bm J_\qm/j$, one obtains $H_\qm/j$. The vector $\bm J_\qm/j$ has length close to one and a quantum uncertainty of
 about $1/\sqrt j$, so $1/j$ plays the role of $\hbar$ and the quantum top follows the classical one for
 $j\to\infty$.
 
 To place a quantum state at a chosen point $(\theta,\phi)$ of the classical phase space we use the spin coherent state,
-the state with $S^z_\qm=j$ rotated to that direction,
+the state with $J^z_\qm=j$ rotated to that direction,
 \begin{equation}\label{eq:coh}
-  |\theta,\phi\rangle = e^{-i\phi S^z_\qm}e^{-i\theta S^y_\qm}|j,j\rangle
+  |\theta,\phi\rangle = e^{-i\phi J^z_\qm}e^{-i\theta J^y_\qm}|j,j\rangle
   = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
   \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle ,
 \end{equation}
-where $S^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$. It is the quantum state closest to a classical point, with an
+where $J^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$. It is the quantum state closest to a classical point, with an
 area of $4\pi/(2j+1)$ on the sphere.
 
 \subsection{Qubit chain and exact time reversal}\label{sec:qubit}
@@ -94,15 +94,15 @@ the Hamiltonian
 an Ising coupling of equal strength between all pairs of qubits and a kick that rotates every qubit about $x$ by the
 angle $h$. In terms of the total spin
 \begin{equation}\label{eq:Sqb}
-  S^a_\qb = \frac12\sum_{n_1=1}^{N_q}\sigma^a_{n_1},\qquad a\in\{x,y,z\},
+  J^a_\qb = \frac12\sum_{n_1=1}^{N_q}\sigma^a_{n_1},\qquad a\in\{x,y,z\},
 \end{equation}
 the Hamiltonian is
 \begin{equation}\label{eq:Hqb2}
-  H_\qb(t) = \varepsilon\,(S^z_\qb)^2 + h\,S^x_\qb\sum_n\delta(t-n),
+  H_\qb(t) = \varepsilon\,(J^z_\qb)^2 + h\,J^x_\qb\sum_n\delta(t-n),
 \end{equation}
 which has the same form as \eref{eq:Hqm} with $\varepsilon=kT/(2j)=k/N_q$. $H_\qb$ does not change when two qubits are
 exchanged, so the states that are symmetric under all exchanges stay symmetric. These states have total spin $j=N_q/2$
-and are the states $|j,m\rangle$ with $S^z_\qb=m$; in them the chain is exactly the quantum top of
+and are the states $|j,m\rangle$ with $J^z_\qb=m$; in them the chain is exactly the quantum top of
 \sref{sec:qm}. The coherent state \eref{eq:coh} is the product state in which every qubit points in the direction
 $(\theta,\phi)$, so it can be prepared one qubit at a time. One period of the chain is
 \begin{equation}\label{eq:Uqb}
@@ -113,7 +113,7 @@ $(\theta,\phi)$, so it can be prepared one qubit at a time. One period of the ch
 
 For the echo we must undo $t_r$ forward steps. The kick is undone by $U_K(-h)=U_K(h)^\dagger$. The torsion cannot be
 run with negative $\varepsilon$, but it does not need to be: the operator
-$\frac14\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}=(S^z_\qb)^2$ has eigenvalues $m^2$, which are integers for even
+$\frac14\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}=(J^z_\qb)^2$ has eigenvalues $m^2$, which are integers for even
 $N_q$ and integers plus $1/4$ for odd $N_q$. Therefore $U_H(2\pi)$ is a global phase, and a longer torsion of duration
 $2\pi-\varepsilon$ acts as $U_H(\varepsilon)^\dagger$. The backward step is
 \begin{equation}\label{eq:Ur}
@@ -140,9 +140,9 @@ probability that the state points in the direction $(\theta,\phi)$,
 \begin{equation}\label{eq:Q}
   Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2 ,
 \end{equation}
-which we plot in the same coordinates $(\phi,S^z_\cl=\cos\theta)$ as the classical phase space. For the chain, $Q$ is
+which we plot in the same coordinates $(\phi,J^z_\cl=\cos\theta)$ as the classical phase space. For the chain, $Q$ is
 computed from the part of the state in the symmetric states $|j,m\rangle$. We also follow the mean total spin
-$\langle S^a_\qb\rangle/j$, $a\in\{x,y,z\}$, which moves like the classical vector $\bm S_\cl$ as long as the state
+$\langle J^a_\qb\rangle/j$, $a\in\{x,y,z\}$, which moves like the classical vector $\bm J_\cl$ as long as the state
 stays compact.
 
 A state in the chaotic sea follows a classical trajectory only for a limited time. Its initial width $1/\sqrt j$ grows
@@ -207,7 +207,7 @@ $2\pi-\varepsilon$:
 \end{equation}
 The errors $\lambda r_{n_1}$ in the kicks keep their sign, and the coupling errors $\lambda r_{n_1n_2}$ act for a time
 $2\pi-\varepsilon$ instead of $\varepsilon$, so $U^\lambda_rU^\lambda\neq1$ and $F(2t_r)<1$ for $\lambda\neq0$. The
-errors differ from qubit to qubit, so here too $w_S<1$. We record $F(t)$, $\langle S^a_\qb\rangle/j$ and $w_S$ for $0\le t\le2t_r$, $Q$ at
+errors differ from qubit to qubit, so here too $w_S<1$. We record $F(t)$, $\langle J^a_\qb\rangle/j$ and $w_S$ for $0\le t\le2t_r$, $Q$ at
 $t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
 
 \subsection{Parameters}\label{sec:params}
@@ -215,7 +215,7 @@ $t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
 \Tref{tab:params} lists the fixed values used in all results. Only three things are varied: the initial direction
 $(\theta_0,\phi_0)$ in the scan of \sref{sec:scan}, the rotation angle $\eta$ and the rotation axis ($x$, $y$ or $z$)
 in one figure, and the imperfection strength $\lambda$ in \sref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
-$F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle S^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
+$F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle J^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
 chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere, and most islands are smaller than the area
 $4\pi/(2j+1)$ of a coherent state of spin $j=\num{Jval}$.
 
