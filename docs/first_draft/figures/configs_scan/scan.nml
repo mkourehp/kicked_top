@@ -1,8 +1,8 @@
 ! First draft: initial-condition scan and butterfly echo, run by kicked_top_scan.
-! h = 1.2, k = 2.4, n_q = 20 (j = 10, eps = k/n_q = 0.12).
+! h = 1.7, k = 3, n_q = 20 (j = 10, eps = k/n_q = 0.15).
 &system
-  h = 1.2
-  k = 2.4
+  h = 1.7
+  k = 3.0
   n_q = 20
 /
 &scan

@@ -225,8 +225,8 @@ $t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
 $(\theta_0,\phi_0)$ in the scan of \cref{sec:scan}, the rotation angle $\eta$ and the rotation axis ($x$, $y$ or $z$)
 in one figure, and the imperfection strength $\lambda$ in \cref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
 $F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle S^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
-islands are large enough to hold a coherent state of spin $j=\num{Jval}$, and the chaotic sea covers a fraction
-$\num{ChaoticFraction}$ of the sphere.
+chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere, and most islands are smaller than the area
+$4\pi/(2j+1)$ of a coherent state of spin $j=\num{Jval}$.
 
 \begin{table}
 \caption{Fixed parameters.}
@@ -272,12 +272,11 @@ imperfection & $\lambda=\num{DeltaA},\ \num{DeltaB},\ \num{DeltaC}$, one set of 
 
 \Cref{fig:scan} shows the scan. In the chaotic sea ($\Lambda>0$, \cref{fig:scan}a) $F_{\rm late}$ is small.
 % $P_{\rm late}$ is large
-$F_{\rm late}$ is close to one only near the centers of stable islands, where a coherent
-state stays where it started.
+$F_{\rm late}$ is largest, up to about $0.4$, in the stable islands.
 
 The selected states are listed in \cref{tab:states}. The island state keeps $F_{\rm late}=\num{IslandFlate}$.
 % and stays compact, $P_{\rm late}=\num{IslandPRlate}$, close to the coherent-state value $\num{PRcoherent}$.
-The sea state has $F_{\rm late}=\num{SeaFlate}$, close to $1/(2j+1)=\num{Frandom}$.
+The sea state has $F_{\rm late}=\num{SeaFlate}$, about twice $1/(2j+1)=\num{Frandom}$.
 % and $P_{\rm late}=\num{SeaPRlate}$, close to the
 % random-state value $j+1=\num{PRrandom}$. Its spread has stopped growing, $P_{\rm late}/P_{\rm early}=\num{SeaPRratio}$.
 Its Ehrenfest time is $t_E=\num{SeaTehrenfest}$ kicks, so $t_{\rm scan}=\num{SeaTscanOverTe}\,t_E$.
@@ -321,9 +320,15 @@ $F_{\rm late}$ & $\num{IslandFlate}$ & $\num{SeaFlate}$ \\
   \label{fig:scan-series}
 \end{figure*}
 
-In the classical phase portrait (\cref{fig:section}) the island state lies inside a small island. The sea state lies in the chaotic sea, and its orbit fills the sea.
-\Cref{fig:scan-series} shows the quantum time series. For the island state $F$ stays near $0.9$ for all
-$300$ kicks. For the sea state $F$ drops to the level $1/(2j+1)$ within a few kicks and stays there.
+In the classical phase portrait (\cref{fig:section}) the island state lies inside a small island. Its orbit has period
+two: at odd kicks it is in the mirror island near $(\phi,S^z_\cl)=(2.0,-0.71)$, which is related to the first one by the
+rotation by $\pi$ about the $x$ axis. The sea state lies in the chaotic sea, and its orbit fills the sea.
+\Cref{fig:scan-series} shows the quantum time series. For the island state $F$ alternates: in the first
+$30$ kicks it is between $0.7$ and $1$ at even $t$ and below $0.05$ at odd $t$, because the state jumps between the two
+islands. This alternation slowly reverses: for $150<t\le180$, $F$ is below $0.02$ at even $t$ and up to $0.93$ at odd
+$t$, so the quantum state has moved to the mirror island, which the classical orbit never does. Near $t=300$ it is
+moving back, and the average over the last quarter is $F_{\rm late}=\num{IslandFlate}$. For the sea state $F$ drops to
+the level $1/(2j+1)$ within a few kicks and stays there.
 % For the island state $P$ stays near $2$; for the sea state $P$ rises to a plateau near $j+1$ and stays there.
 
 \subsection{Butterfly echo}\label{sec:res-echo}
@@ -387,9 +392,9 @@ $w_S(2t_r)$, prediction & $\num{IslandSymWeightPred}$ & $\num{SeaSymWeightPred}$
 \Cref{fig:echo} and \cref{tab:echo} compare the two echoes. Without the rotation both states return, $F(2t_r)=1$ up to
 $10^{-11}$. With the rotation:
 \begin{itemize}
-  \item the island state keeps $F\approx0.9$ up to $t_r$, drops to about $0.25$ right after the rotation, and stays there
-        until $2t_r$: $F(2t_r)=\num{IslandFecho}$;
-  \item the sea state has $F$ near $1/(2j+1)$ already at $t_r$ and does not come back: $F(2t_r)=\num{SeaFecho}$.
+  \item the island state has $F$ between $0.72$ and $0.89$ at even $0<t\le t_r$ and close to zero at odd $t$; after the
+        rotation the values at even $t$ drop to $0.19$--$0.26$: $F(2t_r)=\num{IslandFecho}$;
+  \item the sea state has $F$ below $0.4$ after the first kick and does not come back: $F(2t_r)=\num{SeaFecho}$.
 \end{itemize}
 Since $U_r=\gamma\,U_\qb^\dagger$ (\cref{eq:Ur}), the forward and backward steps cancel around the rotation, and the
 echo is
@@ -402,7 +407,8 @@ is replaced by $\sigma^x_1$ or $\sigma^z_1$). Both values agree with \cref{eq:Fe
 $\langle\sigma^y_1\rangle^2$ at $t_r$, which depends on where the island state points at that time.
 
 The Husimi snapshots (\cref{fig:husimi}) show the same contrast. The island state stays a compact spot during the forward
-steps, and after the backward steps it is back at its starting point, but fainter. The sea state is spread over the
+steps. At the odd time $t_r/2$ it is in the mirror island, and at $t_r$ it is back at its starting point. After the
+backward steps it is again at its starting point, but fainter. The sea state is spread over the
 sphere at $t_r/2$ and $t_r$, and the backward steps do not bring it back. After the rotation $w_S=\num{IslandSymWeight}$
 (island) and $\num{SeaSymWeight}$ (sea): most of the state has left the symmetric states, which have no classical
 counterpart in the kicked top. Right after the rotation
@@ -411,9 +417,10 @@ counterpart in the kicked top. Right after the rotation
 \end{equation}
 with $\langle (S^y_\qb)^2\rangle$ taken at $t_r$, and the backward steps do not change $w_S$. Both values agree with \cref{eq:wSpred}.
 
-\Cref{fig:husimi-log} shows the same snapshots on a logarithmic color scale. For the island state the largest $Q$ stays
-at the starting point at all five times, and over most of the sphere $Q$ is two to three decades smaller. For the sea
-state $Q$ is within two decades of its largest value on 80--90\% of the sphere at all $t>0$. The dark points are
+\Cref{fig:husimi-log} shows the same snapshots on a logarithmic color scale. For the island state the largest $Q$ is at
+the starting point or at the mirror point at all five times, and $Q$ is more than two decades smaller on about half of the
+sphere at $t_r/2$ and $t_r$. For the sea state $Q$ is within two decades of its largest value on 90--95\% of the sphere
+at all $t>0$. The dark points are
 zeros of $Q$.
 
 \begin{figure*}
@@ -429,10 +436,11 @@ zeros of $Q$.
 \end{figure*}
 
 \Cref{fig:echo-spin} shows the total spin of the chain. For the island state the length $|\langle\bm S_\qb\rangle|/j$
-stays between 0.93 and 1 in the forward steps, and the direction changes little. For the sea state the length drops
-to 0.08 within a few kicks and stays below 0.42 for $5\le t\le25$, because the state spreads over the sphere. Without
-the rotation both states return to the starting value at $t=2t_r$. With the rotation the island state ends with length
-0.79 near its starting direction; the sea state ends with length 0.44 in a different direction.
+stays between 0.72 and 1 in the forward steps, and $\langle S^y_\qb\rangle$ and $\langle S^z_\qb\rangle$ change sign at
+every kick, as the state jumps between the two islands. For the sea state the length drops below 0.5 within 5 kicks
+and stays between 0.31 and 0.58 for $5\le t\le25$, because the state spreads over the sphere. Without the rotation both
+states return to the starting value at $t=2t_r$. With the rotation the island state ends with length 0.63, close to its
+starting direction; the sea state ends with length 0.10.
 
 \begin{figure*}
   \centering
@@ -444,9 +452,8 @@ the rotation both states return to the starting value at $t=2t_r$. With the rota
 \end{figure*}
 
 \Cref{fig:echo-scans} shows how the echo depends on the rotation. $F(2t_r)$ decreases from one at $\eta=0$ to its
-smallest value at $\eta=\pi$, as in \cref{eq:Fecho}. At $\eta=\pi$ the island state gives $0.16$, $0.26$ and $0.51$ for
-rotations about $x$, $y$ and $z$. The sea state gives $3\times10^{-3}$ and $2\times10^{-4}$ for rotations about $y$ and
-$z$, but $0.24$ for the rotation about $x$, because qubit 1 happens to point mostly along $x$ at $t_r=\num{Tr}$.
+smallest value at $\eta=\pi$, as in \cref{eq:Fecho}. At $\eta=\pi$ the island state gives $0.16$, $0.21$ and $0.25$ for
+rotations about $x$, $y$ and $z$. The sea state gives $0.032$, $2.4\times10^{-5}$ and $0.007$.
 
 \clearpage
 \subsection{Imperfection}\label{sec:res-imp}
@@ -505,27 +512,28 @@ $w_S(2t_r)$ & $\num{IslandImpSymWeightA}$ & $\num{IslandImpSymWeightB}$ & $\num{
 \end{table}
 
 \Cref{fig:imp} and \cref{tab:imp} compare the two states. During the forward steps the imperfection changes almost nothing:
-$F(t_r)$ is the same for the three $\lambda$, about $0.9$ for the island state and about $0.01$ for the sea state. The
-difference appears in the backward steps, where the coupling errors act $(2\pi-\varepsilon)/\varepsilon\approx52$ times
+$F(t_r)$ is the same for the three $\lambda$, about $0.75$ for the island state and about $0.19$ for the sea state. The
+difference appears in the backward steps, where the coupling errors act $(2\pi-\varepsilon)/\varepsilon\approx41$ times
 longer than in the forward steps:
 \begin{itemize}
   \item small imperfection, $\lambda=\num{DeltaA}$: both states return, $F(2t_r)=\num{IslandImpFechoA}$ (island) and
         $\num{SeaImpFechoA}$ (sea);
   \item medium imperfection, $\lambda=\num{DeltaB}$: the island state still returns, $F(2t_r)=\num{IslandImpFechoB}$; the sea
-        state returns only half, $F(2t_r)=\num{SeaImpFechoB}$;
-  \item large imperfection, $\lambda=\num{DeltaC}$: the island state keeps $F(2t_r)=\num{IslandImpFechoC}$; the sea state does
-        not return, $F(2t_r)=\num{SeaImpFechoC}$, close to $1/(2j+1)$.
+        state returns less than half, $F(2t_r)=\num{SeaImpFechoB}$;
+  \item large imperfection, $\lambda=\num{DeltaC}$: neither state returns, $F(2t_r)=\num{IslandImpFechoC}$ (island) and
+        $\num{SeaImpFechoC}$ (sea), both below $1/(2j+1)$.
 \end{itemize}
-So the same imperfection spoils the echo of the sea state much more than that of the island state.
+So at the medium strength the same imperfection spoils the echo of the sea state more than that of the island state; at
+the large strength both echoes are lost.
 
 The Husimi snapshots (\cref{fig:imp-husimi}) show this directly. The forward steps look the same for all $\lambda$: the
 island state stays a compact spot, and the sea state spreads over the sphere. At $2t_r$ the island state is back at its
-starting point for all three $\lambda$, only fainter for $\lambda=\num{DeltaC}$. The sea state is back at its starting point
-for $\lambda=\num{DeltaA}$, partly back for $\lambda=\num{DeltaB}$, and not back for $\lambda=\num{DeltaC}$. The fainter $Q$
+starting point for $\lambda=\num{DeltaA}$ and $\num{DeltaB}$, and not back for $\lambda=\num{DeltaC}$. The sea state is back
+at its starting point for $\lambda=\num{DeltaA}$, partly back for $\lambda=\num{DeltaB}$, and not back for
+$\lambda=\num{DeltaC}$. The fainter $Q$
 comes from leakage out of the symmetric states, $w_S(2t_r)<1$ in \cref{tab:imp}, because the errors differ from qubit
-to qubit. The logarithmic scale (\cref{fig:imp-husimi-log}) shows that at $2t_r$ the island state still has its largest
-$Q$ at the starting point for all $\lambda$, while for the sea state with $\lambda=\num{DeltaC}$ $Q$ remains spread over
-the sphere.
+to qubit. The logarithmic scale (\cref{fig:imp-husimi-log}) shows that at $2t_r$ both states are spread over the sphere
+for $\lambda=\num{DeltaC}$: $Q$ is within two decades of its largest value on about 90\% of the sphere.
 
 \begin{figure*}
   \centering
@@ -540,8 +548,8 @@ the sphere.
 \end{figure*}
 
 \Cref{fig:imp-spin} shows the total spin for the three imperfection strengths. The forward steps are the same as in
-\cref{fig:echo-spin}, since $\lambda$ is small. At $t=2t_r$ the length $|\langle\bm S_\qb\rangle|/j$ is 1.00, 0.96 and
-0.62 for the island state and 0.96, 0.57 and 0.27 for the sea state, for $\lambda=\num{DeltaA}$, $\num{DeltaB}$ and
+\cref{fig:echo-spin}, since $\lambda$ is small. At $t=2t_r$ the length $|\langle\bm S_\qb\rangle|/j$ is 0.99, 0.89 and
+0.24 for the island state and 0.94, 0.38 and 0.11 for the sea state, for $\lambda=\num{DeltaA}$, $\num{DeltaB}$ and
 $\num{DeltaC}$.
 
 \begin{figure*}
@@ -554,8 +562,8 @@ $\num{DeltaC}$.
 \end{figure*}
 
 \Cref{fig:imp-scans} shows how the echo depends on $\lambda$. For $\lambda\le10^{-4}$ (left edge of the plot) both states
-return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\lambda=4\times10^{-3}$ for the sea state and near
-$\lambda=1.6\times10^{-2}$ for the island state, about four times larger. For $\lambda\ge3\times10^{-2}$ neither state
+return, $F(2t_r)>0.999$. $F(2t_r)$ falls to $1/2$ near $\lambda=3.5\times10^{-3}$ for the sea state and near
+$\lambda=8\times10^{-3}$ for the island state, about two times larger. For $\lambda\ge3\times10^{-2}$ neither state
 returns.
 
 \end{document}
