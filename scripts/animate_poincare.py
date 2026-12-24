@@ -29,6 +29,7 @@ def ensure_executable(exe_path):
 
 def write_namelist(nml_path, out_dir, h, k, n_theta, n_phi, n_kicks):
     """Writes a classical kicked top namelist for one k value."""
+    escaped_dir = str(out_dir).replace("'", "''")
     nml_path.write_text(
         f"&system\n"
         f"  h = {h:.16f}\n"
@@ -45,7 +46,7 @@ def write_namelist(nml_path, out_dir, h, k, n_theta, n_phi, n_kicks):
         f"  n_phi = {n_phi}\n"
         f"/\n"
         f"&output\n"
-        f"  out_dir = '{out_dir}'\n"
+        f"  out_dir = '{escaped_dir}'\n"
         f"/\n"
         f"&lyapunov\n"
         f"  enabled = .false.\n"
