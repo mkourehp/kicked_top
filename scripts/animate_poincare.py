@@ -153,7 +153,12 @@ def animate_poincare(frame_dirs, h, k_values, n_orbits, out_path, fps, dpi, show
             writer = animation.FFMpegWriter(
                 fps=fps,
                 codec="libx264",
-                extra_args=["-pix_fmt", "yuv420p"],
+                extra_args=[
+                    "-vf",
+                    "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",
+                    "-pix_fmt",
+                    "yuv420p",
+                ],
             )
         anim.save(out_path, writer=writer, dpi=dpi)
 
