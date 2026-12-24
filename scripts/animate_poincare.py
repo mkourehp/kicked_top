@@ -9,6 +9,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import subprocess
 
 import matplotlib
@@ -81,6 +82,33 @@ def compute_frames(exe_path, work_dir, h, k_values, n_theta, n_phi, n_kicks, wor
         list(pool.map(run_one, enumerate(k_values)))
 
     return frame_dirs
+
+
+def parse_header_hk(phase_space_path):
+    """Reads the '# h = ..., k = ...' header written by Fortran io_mod."""
+    with phase_space_path.open() as f:
+        header = f.readline().strip()
+    m = re.search(r"h\s*=\s*([^\s,]+)\s*,\s*k\s*=\s*([^\s,]+)", header)
+    if not m:
+        raise ValueError(f"cannot parse h, k header in {phase_space_path}: {header!r}")
+    return float(m.group(1)), float(m.group(2))
+
+
+def validate_cached_frames(frame_dirs, h, k_values):
+    """Ensures cached phase_space.dat files match the requested (h, k) sweep."""
+    for fdir, k_req in zip(frame_dirs, k_values):
+        ps_path = fdir / "phase_space.dat"
+        if not ps_path.exists():
+            raise SystemExit(
+                f"Missing cached frame {ps_path}; rerun without --skip-compute."
+            )
+        h_file, k_file = parse_header_hk(ps_path)
+        if not (np.isclose(h_file, h, atol=1e-5, rtol=0) and np.isclose(k_file, k_req, atol=1e-5, rtol=0)):
+            raise SystemExit(
+                f"Cached frame {ps_path} has h={h_file:.6f}, k={k_file:.6f}, "
+                f"expected h={h:.6f}, k={k_req:.6f}; rerun without --skip-compute "
+                f"or pass matching --h/--k-min/--k-max/--n-frames."
+            )
 
 
 def format_h(h):
@@ -213,6 +241,7 @@ def main():
 
     if args.skip_compute:
         frame_dirs = [work_dir / f"frame_{i:04d}" for i in range(args.n_frames)]
+        validate_cached_frames(frame_dirs, args.h, k_values)
     else:
         exe = ensure_executable(args.exe)
         frame_dirs = compute_frames(
