@@ -29,6 +29,7 @@ SCAN_DEPS       = $(call objs, config_mod map_mod energy_mod evolve_mod lyapunov
                   husimi_mod combined_config_mod combined_io_mod chain_run_mod)
 
 EXE  = $(BUILD)/kicked_top
+BEXE = $(BUILD)/kicked_top_bifurcation
 QEXE = $(BUILD)/kicked_top_quantum
 CEXE = $(BUILD)/kicked_top_combined
 SEXE = $(BUILD)/kicked_top_spin_chain
@@ -37,7 +38,7 @@ SCEXE = $(BUILD)/kicked_top_scan
 # make: builds all programs. make classical | quantum | spin_chain | combined | scan: builds and runs one.
 .PHONY: all classical quantum spin_chain combined scan clean doc
 
-all: $(EXE) $(QEXE) $(SEXE) $(CEXE) $(SCEXE)
+all: $(EXE) $(BEXE) $(QEXE) $(SEXE) $(CEXE) $(SCEXE)
 
 classical: $(EXE)
 	./$(EXE) config_classical.nml
@@ -55,6 +56,9 @@ scan: $(SCEXE)
 	./$(SCEXE) config_scan.nml
 
 $(EXE): $(COMMON_OBJS) $(CLASSICAL_OBJS)
+	$(FC) $(FFLAGS) -o $@ $^
+
+$(BEXE): $(COMMON_OBJS) $(BUILD)/map_mod.o $(BUILD)/bifurcation_main.o
 	$(FC) $(FFLAGS) -o $@ $^
 
 $(QEXE): $(COMMON_OBJS) $(QUANTUM_OBJS)
@@ -103,6 +107,7 @@ $(BUILD)/evolve_mod.o:   $(BUILD)/config_mod.o $(BUILD)/map_mod.o
 $(BUILD)/lyapunov_mod.o: $(BUILD)/config_mod.o $(BUILD)/map_mod.o
 $(BUILD)/io_mod.o:       $(BUILD)/config_mod.o $(BUILD)/energy_mod.o
 $(BUILD)/main.o:         $(filter-out $(BUILD)/main.o, $(CLASSICAL_OBJS))
+$(BUILD)/bifurcation_main.o: $(COMMON_OBJS) $(BUILD)/map_mod.o
 
 $(BUILD)/floquet_mod.o $(BUILD)/husimi_mod.o: $(BUILD)/spin_mod.o
 $(BUILD)/quantum_io_mod.o: $(BUILD)/quantum_config_mod.o $(BUILD)/spectrum_mod.o
