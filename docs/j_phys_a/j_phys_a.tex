@@ -1,244 +1,201 @@
-% Model and methods section in the J. Phys. A format (IOP class iopart; iopart.cls, iopart10.clo, iopart12.clo and
-% iopams.sty are included in this directory). Build: make doc j_phys_a
-\documentclass[12pt]{iopart}
+\documentclass{iopjournal}
 
-% iopart defines its own equation* environments; let amsmath define them instead.
-\expandafter\let\csname equation*\endcsname\relax
-\expandafter\let\csname endequation*\endcsname\relax
 \usepackage{amsmath}
-\usepackage{iopams}
+\usepackage{amssymb}
 \usepackage{bm}
-\usepackage{xcolor}
-
-% Subscripts for the three models.
-\newcommand{\cl}{{\rm cl}}
-\newcommand{\qm}{{\rm qm}}
-\newcommand{\qb}{{\rm qubits}}
-
-% Numbers from the first-draft data; numbers.inc in this directory is a copy for standalone builds.
-\InputIfFileExists{../first_draft/figures/numbers.tex}{}{\InputIfFileExists{numbers.inc}{}{}}
-\newcommand{\PH}[1]{\textcolor{red}{[\textsf{#1}]}}
-\newcommand{\num}[1]{\ifcsname Num#1\endcsname\csname Num#1\endcsname\else\PH{#1}\fi}
 
 \begin{document}
 
-%=====================================================================
-\section{Model and methods}\label{sec:models}
+\articletype{Paper}
 
-We use three models in this work: the classical kicked top, the quantum kicked top, and a chain of qubits that is
-kicked in the same way as the top.
+\title{Butterfly effect for kicked top evolution on a quantum computer}
 
-\subsection{Classical kicked top}\label{sec:cl}
+\author{Author Name$^1$}
 
-The classical top is the limit in which the islands and the chaotic sea are well defined, so we use it to map the phase
-space. Its state is a unit vector,
-\begin{equation}\label{eq:Scl}
-  \bm J_\cl = (J^x_\cl, J^y_\cl, J^z_\cl) = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta),
+\affil{$^1$Affiliation}
+
+\email{email@institution.org}
+
+\keywords{kicked top, kicked spin chain, quantum chaos}
+
+\begin{abstract}
+Abstract to be written.
+\end{abstract}
+
+\section{Models}\label{sec:models}
+
+We consider two models: the classical kicked top and a kicked spin chain of $N_q$ qubits.
+
+\subsection{Classical kicked top}\label{sec:classical}
+
+The kicked top is a textbook model for studying classical and quantum chaos. Its classical state is a unit vector on the sphere,
+\begin{equation}\label{eq:Jcl}
+  \bm{J}^{\mathrm{cl}} = (J_x^{\mathrm{cl}}, J_y^{\mathrm{cl}}, J_z^{\mathrm{cl}})
+  = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta), \qquad
+  |\bm{J}^{\mathrm{cl}}| = 1,
 \end{equation}
-with polar angle $\theta$ and azimuth $\phi$, which moves under the Hamiltonian
+with polar angle $\theta \in [0,\pi]$ and azimuth $\phi \in (-\pi,\pi]$. Its Hamiltonian is
 \begin{equation}\label{eq:Hcl}
-  H_\cl(t) = \frac{k}{2}\,(J^z_\cl)^2 + h\,J^x_\cl\sum_{n}\delta(t-n).
+  H^{\mathrm{cl}}(t) = \frac{k}{2}\,(J_z^{\mathrm{cl}})^2
+  + h\,J_x^{\mathrm{cl}} \sum_{n} \delta(t-n),
 \end{equation}
-Here $k$ is the strength of the torsion and $h$ is the kick angle. Over one period the vector is first rotated about
-the $x$ axis by the angle $h$ (the kick), and the result is then rotated about the $z$ axis by the angle $k\,J^z_\cl$,
-where $J^z_\cl$ is taken after the kick (the torsion). Because the rotation angle of the torsion depends on the
-position, nearby points can separate quickly. We show the phase space in the coordinates $(\phi, J^z_\cl)$, in which
-equal areas on the plot are equal areas on the sphere.
+where $k$ is the torsion strength about the $z$-axis, $h$ is the kick angle about the $x$-axis, and the kicks act at stroboscopic times $t=n$ with unit period. Depending on $h$ and $k$, the phase space on the unit sphere is regular, chaotic, or mixed, containing stable islands (SI) embedded in a chaotic sea (CS).
 
-To tell regular from chaotic motion we follow a small deviation $\delta\bm J_\cl$ from a starting point for $N_\Lambda$
-kicks and measure its average growth rate, the Lyapunov exponent
-\begin{equation}\label{eq:lyap}
-  \Lambda = \frac{1}{N_\Lambda}\ln\frac{|\delta\bm J_\cl(N_\Lambda)|}{|\delta\bm J_\cl(0)|}.
+\subsection{Kicked spin chain}\label{sec:chain}
+
+The quantum model is a chain of $N_q$ qubits (spin-$1/2$ particles), indexed by $i = 1, \dots, N_q$, with single-qubit spin operators $J_i^x, J_i^y, J_i^z$ (eigenvalues $\pm 1/2$) and total spin operators
+\begin{equation}\label{eq:Jtot}
+  J_a = \sum_{i=1}^{N_q} J_i^a, \qquad a \in \{x,y,z\},
 \end{equation}
-In a stable island the deviation grows at most linearly and $\Lambda\approx0$; in the chaotic sea it grows
-exponentially and $\Lambda>0$.
-
-\subsection{Quantum kicked top}\label{sec:qm}
-
-The echo is a quantum effect, so we need the quantum version of the same top. It is a spin $j$ with spin operators
-$J^x_\qm, J^y_\qm, J^z_\qm$ and Hamiltonian
-\begin{equation}\label{eq:Hqm}
-  H_\qm(t) = \frac{k}{2j}\,(J^z_\qm)^2 + h\,J^x_\qm\sum_{n}\delta(t-n).
+with maximum total spin $J = N_q / 2$. Its Hamiltonian consists of an all-to-all $z$--$z$ coupling of strength $\varepsilon = k / N_q = k / (2J)$ and a uniform kick of angle $h$ about the $x$-axis,
+\begin{equation}\label{eq:Hchain}
+  H(t) = \varepsilon \sum_{i,j=1}^{N_q} J_i^z J_j^z
+  + h \sum_{i=1}^{N_q} J_i^x \sum_{n} \delta(t-n).
 \end{equation}
-Integrating over one period gives the Floquet operator, in the same order as the classical map (kick first, then
-torsion),
-\begin{equation}\label{eq:Uqm}
-  U_\qm = e^{-i\varepsilon (J^z_\qm)^2}\,e^{-ihJ^x_\qm},\qquad \varepsilon = \frac{kT}{2j} = \frac{k}{2j},
+In terms of the total spin operators, this becomes
+\begin{equation}\label{eq:Hchain_J}
+  H(t) = \frac{k}{2J}\,J_z^2 + h\,J_x \sum_{n} \delta(t-n).
 \end{equation}
-so that the state after $t$ kicks is $\psi(t)=U_\qm^t\psi(0)$. If $\bm J_\cl$ in \eref{eq:Hcl} is replaced by
-$\bm J_\qm/j$, one obtains $H_\qm/j$. The vector $\bm J_\qm/j$ has length close to one and a quantum uncertainty of
-about $1/\sqrt j$, so $1/j$ plays the role of $\hbar$ and the quantum top follows the classical one for
-$j\to\infty$.
-
-To place a quantum state at a chosen point $(\theta,\phi)$ of the classical phase space we use the spin coherent state,
-the state with $J^z_\qm=j$ rotated to that direction,
-\begin{equation}\label{eq:coh}
-  |\theta,\phi\rangle = e^{-i\phi J^z_\qm}e^{-i\theta J^y_\qm}|j,j\rangle
-  = \sum_{m=-j}^{j}\binom{2j}{j+m}^{1/2}
-  \cos^{j+m}\!\frac\theta2\,\sin^{j-m}\!\frac\theta2\,e^{-im\phi}\,|j,m\rangle ,
+Because $H(t)$ is symmetric under any permutation of the qubits, the symmetric subspace of total spin $J = N_q / 2$ is invariant. Dividing by $J$ gives
+\begin{equation}\label{eq:Hchain_scaled}
+  \frac{H(t)}{J} = \frac{k}{2}\left(\frac{J_z}{J}\right)^2
+  + h\left(\frac{J_x}{J}\right) \sum_{n} \delta(t-n),
 \end{equation}
-where $J^z_\qm|j,m\rangle=m|j,m\rangle$, $m=-j,\dots,j$. It is the quantum state closest to a classical point, with an
-area of $4\pi/(2j+1)$ on the sphere.
+which has the same form as \eqref{eq:Hcl}, with the rescaled total spin $(J_x, J_y, J_z)/J$ corresponding to $\bm{J}^{\mathrm{cl}}$ and the classical kicked top recovered as $N_q \to \infty$ at fixed $h$ and $k$.
 
-\subsection{Qubit chain and exact time reversal}\label{sec:qubit}
+\section{Time evolution}\label{sec:evolution}
 
-A spin $j$ has no parts that can be disturbed one at a time, and its backward evolution needs the operator
-$U_\qm^\dagger$. A chain of $N_q=2j$ qubits solves both problems: it contains the spin-$j$ top, a single qubit can be
-rotated, and, as shown below, its backward evolution needs only a change of the kick sign and of the duration of the
-torsion. The chain has Pauli matrices $\sigma^x_{n_1},\sigma^y_{n_1},\sigma^z_{n_1}$ for qubits $n_1=1,\dots,N_q$, and
-the Hamiltonian
-\begin{equation}\label{eq:Hqb}
-  H_\qb(t) = \frac\varepsilon4\sum_{n_1,n_2=1}^{N_q}\sigma^z_{n_1}\sigma^z_{n_2}
-           + \frac h2\sum_{n_1=1}^{N_q}\sigma^x_{n_1}\sum_n\delta(t-n),
+\subsection{Classical kicked top}\label{sec:evolution_cl}
+
+We work in the mixed phase-space regime using the standard Scholarpedia parameters $h = 1.7$ and $k = 3.0$. Integrating the classical equations of motion over one period, from just before one kick to just before the next, yields a two-step stroboscopic map. First, the kick rotates $\bm{J}^{\mathrm{cl}}(t)$ about the $x$-axis by angle $h$ to an intermediate vector $\bm{J}^{\mathrm{cl}\prime}$:
+\begin{align}\label{eq:cl_kick}
+  J_x^{\mathrm{cl}\prime} &= J_x^{\mathrm{cl}}(t), \nonumber\\
+  J_y^{\mathrm{cl}\prime} &= J_y^{\mathrm{cl}}(t)\cos h - J_z^{\mathrm{cl}}(t)\sin h, \nonumber\\
+  J_z^{\mathrm{cl}\prime} &= J_y^{\mathrm{cl}}(t)\sin h + J_z^{\mathrm{cl}}(t)\cos h.
+\end{align}
+Second, the torsion rotates $\bm{J}^{\mathrm{cl}\prime}$ about the $z$-axis by angle $k J_z^{\mathrm{cl}\prime}$:
+\begin{align}\label{eq:cl_torsion}
+  J_x^{\mathrm{cl}}(t+1) &= J_x^{\mathrm{cl}\prime}\cos(k J_z^{\mathrm{cl}\prime}) - J_y^{\mathrm{cl}\prime}\sin(k J_z^{\mathrm{cl}\prime}), \nonumber\\
+  J_y^{\mathrm{cl}}(t+1) &= J_x^{\mathrm{cl}\prime}\sin(k J_z^{\mathrm{cl}\prime}) + J_y^{\mathrm{cl}\prime}\cos(k J_z^{\mathrm{cl}\prime}), \nonumber\\
+  J_z^{\mathrm{cl}}(t+1) &= J_z^{\mathrm{cl}\prime}.
+\end{align}
+Figure~\ref{fig:1} shows the resulting Poincar\'e section on the unit sphere, projected onto the $(J_x^{\mathrm{cl}}, J_z^{\mathrm{cl}})$ plane for the front ($J_y^{\mathrm{cl}} > 0$) and back ($J_y^{\mathrm{cl}} < 0$) hemispheres, obtained from $400$ initial points on a uniform equal-area grid in $(\cos\theta, \phi)$ evolved for $500$ kicks.
+
+To separate regular from chaotic orbits, we compute the largest Lyapunov exponent $\Lambda$ over $500$ kicks for each initial point; orbits inside stable islands have $\Lambda \approx 0$, whereas orbits in the chaotic sea have $\Lambda > 0$. From the $J_y^{\mathrm{cl}} > 0$ hemisphere, we choose two representative initial conditions marked in figure~\ref{fig:1}: one inside a stable island (SI) at $(\theta_0, \phi_0) = (0.988, \pi/4)$~rad, corresponding to $\bm{J}^{\mathrm{cl}} = (0.591, 0.591, 0.550)$ with $\Lambda = 0.003$, and one in the chaotic sea (CS) at $(\theta_0, \phi_0) = (1.928, 11\pi/20)$~rad, corresponding to $\bm{J}^{\mathrm{cl}} = (-0.147, 0.925, -0.350)$ with $\Lambda = 0.400$.
+
+\subsection{Kicked spin chain}\label{sec:evolution_qm}
+
+To match the classical initial conditions CS and SI at $(\theta_0, \phi_0)$, the spin chain is initialized in the spin coherent product state in which every qubit points along $(\theta, \phi)$,
+\begin{equation}\label{eq:coherent}
+  |\theta,\phi\rangle = \bigotimes_{i=1}^{N_q}
+  \left(\cos\frac{\theta}{2}\,e^{-i\phi/2}|\uparrow\rangle_i
+  + \sin\frac{\theta}{2}\,e^{i\phi/2}|\downarrow\rangle_i\right),
 \end{equation}
-an Ising coupling of equal strength between all pairs of qubits and a kick that rotates every qubit about $x$ by the
-angle $h$. In terms of the total spin
-\begin{equation}\label{eq:Sqb}
-  J^a_\qb = \frac12\sum_{n_1=1}^{N_q}\sigma^a_{n_1},\qquad a\in\{x,y,z\},
+where $|\uparrow\rangle_i$ and $|\downarrow\rangle_i$ are the eigenstates of $J_i^z$ with eigenvalues $+1/2$ and $-1/2$. This state lies in the symmetric subspace of total spin $J = N_q/2$ and satisfies $\langle J_a \rangle / J = J_a^{\mathrm{cl}}$ for $a \in \{x,y,z\}$.
+
+Integrating the Schr\"odinger equation over one period gives the stroboscopic Floquet evolution $|\psi(t+1)\rangle = U|\psi(t)\rangle$, where the one-period forward propagator is
+\begin{equation}\label{eq:U_fwd}
+  U = U_H(\varepsilon)\,U_K(h)
+  = \exp\!\left(-i\varepsilon \sum_{i,j=1}^{N_q} J_i^z J_j^z\right)
+    \exp\!\left(-i h \sum_{i=1}^{N_q} J_i^x\right).
 \end{equation}
-the Hamiltonian is
-\begin{equation}\label{eq:Hqb2}
-  H_\qb(t) = \varepsilon\,(J^z_\qb)^2 + h\,J^x_\qb\sum_n\delta(t-n),
+Here $U_K(h)$ is the pulsed kick acting simultaneously on all qubits and $U_H(\varepsilon)$ is the free evolution under the all-to-all couplings.
+
+For the time-reversal protocol, the chain is first evolved forward for $t_r$ periods with $U$. To reverse the evolution without inverting the sign of the couplings, we use the fact that $\sum_{i,j} J_i^z J_j^z = J_z^2$ has integer eigenvalues for even $N_q$ (and integers plus $1/4$ for odd $N_q$), so $U_H(2\pi)$ is the identity up to a global phase. Reversing the sign of the kick ($h \to -h$), replacing $\varepsilon \to 2\pi - \varepsilon$, and reversing the operator order gives the backward propagator
+\begin{equation}\label{eq:U_rev}
+  U_r = U_K(-h)\,U_H(2\pi - \varepsilon) = U_K^*(h)\,U_H^*(\varepsilon) = U^\dagger,
 \end{equation}
-which has the same form as \eref{eq:Hqm} with $\varepsilon=kT/(2j)=k/N_q$. $H_\qb$ does not change when two qubits are
-exchanged, so the states that are symmetric under all exchanges stay symmetric. These states have total spin $j=N_q/2$
-and are the states $|j,m\rangle$ with $J^z_\qb=m$; in them the chain is exactly the quantum top of
-\sref{sec:qm}. The coherent state \eref{eq:coh} is the product state in which every qubit points in the direction
-$(\theta,\phi)$, so it can be prepared one qubit at a time. One period of the chain is
-\begin{equation}\label{eq:Uqb}
-  U_\qb = U_H(\varepsilon)\,U_K(h),\qquad
-  U_H(\varepsilon) = e^{-i\frac\varepsilon4\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}},\qquad
-  U_K(h) = \prod_{n_1=1}^{N_q}e^{-i\frac h2\sigma^x_{n_1}}.
+up to a global phase. Evolving backward for $t_r$ periods with $U_r$ returns the system exactly to $|\psi(0)\rangle$ at $t = 2t_r$, with fidelity $F(2t_r) = |\langle\psi(0)|\psi(2t_r)\rangle|^2 = 1$.
+
+To test the stability of time reversal against hardware errors, we introduce static imperfections of amplitude $\eta$ in both terms of the Hamiltonian. In the forward leg ($t \le t_r$), the propagator becomes
+\begin{equation}\label{eq:U_imp}
+  U = \exp\!\left(-i \sum_{i,j=1}^{N_q} (\varepsilon + \eta_{ij}) J_i^z J_j^z\right)
+      \exp\!\left(-i \sum_{i=1}^{N_q} (h + \eta_i) J_i^x\right),
 \end{equation}
-
-For the echo we must undo $t_r$ forward steps. The kick is undone by $U_K(-h)=U_K(h)^\dagger$. The torsion cannot be
-run with negative $\varepsilon$, but it does not need to be: the operator
-$\frac14\sum_{n_1,n_2}\sigma^z_{n_1}\sigma^z_{n_2}=(J^z_\qb)^2$ has eigenvalues $m^2$, which are integers for even
-$N_q$ and integers plus $1/4$ for odd $N_q$. Therefore $U_H(2\pi)$ is a global phase, and a longer torsion of duration
-$2\pi-\varepsilon$ acts as $U_H(\varepsilon)^\dagger$. The backward step is
-\begin{equation}\label{eq:Ur}
-  U_r = U_K(-h)\,U_H(2\pi-\varepsilon) = \gamma\,U_\qb^\dagger,\qquad |\gamma|=1 .
+and in the reverse leg ($t_r < t \le 2t_r$),
+\begin{equation}\label{eq:Ur_imp}
+  U_r = \exp\!\left(-i \sum_{i=1}^{N_q} (-h + \eta_i) J_i^x\right)
+        \exp\!\left(-i \sum_{i,j=1}^{N_q} (2\pi - \varepsilon + \eta_{ij}) J_i^z J_j^z\right),
 \end{equation}
-A chain that starts in $\psi(0)$, makes $t_r$ forward steps with $U_\qb$ and then $t_r$ backward steps with $U_r$ ends
-in $\psi(2t_r)=\gamma^{t_r}\psi(0)$, its initial state up to a phase. Any loss of return in the echoes below is
-therefore caused by the change we make, not by the reversal.
+where the static random offsets $\eta_{ij} = \eta_{ji}$ ($i \neq j$, $\eta_{ii} = 0$) and $\eta_i$ are drawn once uniformly from $[-\eta/2, \eta/2]$ and remain unchanged after $t_r$. Because the offsets do not reverse sign, $U_r U \neq 1$ and the echo fidelity degrades for $\eta > 0$.
 
-In all three models time $t$ is counted in kicks, $t=0,1,2,\dots$, the period between two kicks is the unit of time
-($T=1$), and $\hbar=1$. Each Hamiltonian has the same two parts: a torsion proportional to the square of the $z$
-component of the spin, which acts all the time, and a rotation about the $x$ axis, which acts as a short kick at every
-integer time. The kicks are written with the Dirac delta function $\delta(t-n)$, where $n$ runs over all integers.
-
-\subsection{Measured quantities}\label{sec:quantities}
-
-The main quantity is the fidelity, the probability to find the initial state again,
-\begin{equation}\label{eq:F}
-  F(t) = |\langle\psi(0)|\psi(t)\rangle|^2 .
+Finally, to probe the quantum butterfly effect in the clean chain ($\eta = 0$), after $t_r$ forward kicks we apply a single-qubit rotation about the $x$-axis by angle $\zeta$ to qubit~$1$, $\exp(-i\zeta J_1^x)$, and then evolve backward for $t_r$ kicks with $U_r$:
+\begin{equation}\label{eq:butterfly}
+  |\psi(2t_r)\rangle = U_r^{t_r} \exp(-i\zeta J_1^x)\, U^{t_r} |\psi(0)\rangle.
 \end{equation}
-A state that has spread evenly over the $2j+1$ states of the spin has $F\approx1/(2j+1)$; this is the lowest value
-we expect for a chaotic state. To see where the state is in phase space we use the Husimi distribution, the
-probability that the state points in the direction $(\theta,\phi)$,
-\begin{equation}\label{eq:Q}
-  Q(\theta,\phi) = |\langle\theta,\phi|\psi\rangle|^2 ,
-\end{equation}
-which we plot in the same coordinates $(\phi,J^z_\cl=\cos\theta)$ as the classical phase space. For the chain, $Q$ is
-computed from the part of the state in the symmetric states $|j,m\rangle$. We also follow the mean total spin
-$\langle J^a_\qb\rangle/j$, $a\in\{x,y,z\}$, which moves like the classical vector $\bm J_\cl$ as long as the state
-stays compact.
+For $\zeta = 0$ the initial state is recovered exactly, whereas for $\zeta > 0$ this single-qubit perturbation breaks the time reversal.
 
-A state in the chaotic sea follows a classical trajectory only for a limited time. Its initial width $1/\sqrt j$ grows
-like $e^{\Lambda t}$, and it covers the sphere after the Ehrenfest time
-\begin{equation}\label{eq:tE}
-  t_E = \frac{\ln j}{2\Lambda} .
-\end{equation}
+\section{Results}\label{sec:results}
 
-Finally, a rotation of one qubit, or errors that differ from qubit to qubit, break the exchange symmetry and move part
-of the state out of the symmetric states. We measure the part that remains,
-\begin{equation}\label{eq:wS}
-  w_S = \sum_{m=-j}^{j}|\langle j,m|\psi\rangle|^2 ,
-\end{equation}
-which is $1$ for every state of the top and is also the total weight of $Q$.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1}
+  \caption{Classical Poincar\'e section of the kicked top on the unit sphere ($|\bm{J}^{\mathrm{cl}}| = 1$) in the mixed phase-space regime, shown as 2D orthographic projections onto the $(J_x^{\mathrm{cl}}, J_z^{\mathrm{cl}})$ plane for the front hemisphere $J_y^{\mathrm{cl}} > 0$ (left) and back hemisphere $J_y^{\mathrm{cl}} < 0$ (right). One period of the stroboscopic map applies a rotation about the $x$-axis by $h = 1.7$ followed by a nonlinear torsion about the $z$-axis by $k J_z^{\mathrm{cl}\prime}$ with $k = 3.0$. The portrait consists of $400$ trajectories initialized on an equal-area grid of $20$ cell centres uniform in $J_z^{\mathrm{cl}} = \cos\theta \in [-1,1]$ and $20$ cell centres uniform in $\phi \in (-\pi,\pi]$, each evolved for $500$ kicks (no transient discarded, recording every kick; $501$ points per orbit). Largest Lyapunov exponents $\Lambda$ are computed over $500$ kicks. Two representative initial states in the $J_y^{\mathrm{cl}} > 0$ hemisphere are marked: SI (blue circle, stable island; $\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad, $(J_x^{\mathrm{cl}}, J_y^{\mathrm{cl}}, J_z^{\mathrm{cl}}) = (0.591, 0.591, 0.550)$, $\Lambda = 0.003$) and CS (red diamond, chaotic sea; $\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad, $(J_x^{\mathrm{cl}}, J_y^{\mathrm{cl}}, J_z^{\mathrm{cl}}) = (-0.147, 0.925, -0.350)$, $\Lambda = 0.400$).}
+  \label{fig:1}
+\end{figure}
 
-\subsection{Choice of the two initial states}\label{sec:scan}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2}
+  \caption{Fidelity $F(t) = |\langle\psi(0)|\psi(t)\rangle|^2$ versus time $t$ for the $N_q = 20$ kicked spin chain ($J = 10$) under forward evolution up to the reversal time $t_r = 30$ (dashed vertical line) followed by exact time reversal back to $2t_r = 60$. System parameters match figure~\ref{fig:1}: kick angle $h = 1.7$ and torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$). Initial states are spin coherent product states centered at the two representative points of figure~\ref{fig:1}: (a) chaotic sea, CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red) and (b) stable island, SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue). In both cases the exact time reversal restores $F(60) = 1.000$.}
+  \label{fig:2}
+\end{figure}
 
-The echo has to distinguish two regimes, so we need one initial state that stays in a stable island and one that
-spreads over the chaotic sea. We look for them among the coherent states $|\theta_0,\phi_0\rangle$, where
-$(\theta_0,\phi_0)$ is the initial direction. The directions form a grid of $\num{NthetaScan}\times\num{NphiScan}$
-points, equally spaced in $\phi_0$ and in $\cos\theta_0$, so that every point stands for the same area of the sphere.
-For each point we compute the classical $\Lambda$ of \eref{eq:lyap} with $N_\Lambda=\num{Nlyap}$, evolve
-$|\theta_0,\phi_0\rangle$ with $U_\qm$ for $t_{\rm scan}=\num{Tscan}$ kicks, and average $F(t)$ over the last quarter,
-$3t_{\rm scan}/4<t\le t_{\rm scan}$, which gives $F_{\rm late}$. The island state is the point with the largest
-$F_{\rm late}$ among those with $\Lambda<\num{LamRegular}$: it is classically regular and also stays together as a
-quantum state. The sea state is a point with $\Lambda>\num{LamChaotic}$ and $F_{\rm late}$ close to $1/(2j+1)$: it is
-classically chaotic and spreads over the whole sea. $t_{\rm scan}$ is much longer than $t_E$ of the sea state, so
-$F_{\rm late}$ describes the state after it has spread.
+\clearpage
 
-\subsection{Butterfly echo}\label{sec:echo}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3A}\\[0.5em]
+  \includegraphics[width=\textwidth]{figs/fig3B}
+  \caption{Husimi distribution $Q(\theta,\phi) = |\langle\theta,\phi|\psi(t)\rangle|^2$ of the $N_q = 20$ kicked spin chain ($J = 10$) at $t = 0$ (left), $t = 30$ (middle, reversal time $t_r = 30$), and $t = 60$ (right, $2t_r = 60$), with kick angle $h = 1.7$ and torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$). Top row (A): chaotic-sea initial coherent state CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad). Bottom row (B): stable-island initial coherent state SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad). The distribution is evaluated on a $100 \times 200$ equal-area grid in $(\cos\theta,\phi)$ and shown on a common linear color scale from $0$ to $1$.}
+  \label{fig:3}
+\end{figure}
 
-Each of the two states is prepared on the chain as the product state $\psi(0)=|\theta_0,\phi_0\rangle$ and evolved
-forward for $t_r$ steps with $U_\qb$. At $t=t_r$ qubit 1 is rotated by the angle $\eta$ about the $y$ axis,
-\begin{equation}\label{eq:R}
-  R = e^{-i\eta\sigma^y_1/2},
-\end{equation}
-and the chain is then evolved backward for $t_r$ steps with $U_r$. Without the rotation the state returns exactly (\sref{sec:qubit}).
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig4}
+  \caption{Fidelity $F(t) = |\langle\psi(0)|\psi(t)\rangle|^2$ versus time $t$ for the $N_q = 20$ kicked spin chain ($J = 10$) under forward evolution up to the reversal time $t_r = 30$ (dashed vertical line) followed by time reversal back to $2t_r = 60$ in the presence of static imperfection $\eta = 0.02$ (uniform random offsets $\eta_{ij}$ and $\eta_i$ in $[-\eta/2, \eta/2]$ added to both the two-qubit $z$--$z$ couplings and the single-qubit $x$-kick angles, drawn once with seed~$1$ and kept unchanged after $t_r$). System parameters match figure~\ref{fig:1}: kick angle $h = 1.7$ and torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$). Initial states are spin coherent product states centered at the two representative points of figure~\ref{fig:1}: (a) chaotic sea, CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red, $F(60) = 0.287$) and (b) stable island, SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue, $F(60) = 0.633$).}
+  \label{fig:4}
+\end{figure}
 
-\subsection{Imperfection}\label{sec:imp}
+\clearpage
 
-The exact reversal of \eref{eq:Ur} assumes that the couplings and kicks are exactly as in \eref{eq:Hqb}. In an
-experiment they are not, so we test whether the difference between the two states survives small static errors. We
-repeat the echo without the rotation $R$, and with the Hamiltonian
-\begin{equation}\label{eq:Himp}
-  H^\lambda_\qb(t) = \varepsilon\sum_{n_1,n_2=1}^{N_q}\Big(\frac14+\lambda\,r_{n_1n_2}\Big)\sigma^z_{n_1}\sigma^z_{n_2}
-  + \frac12\sum_{n_1=1}^{N_q}\big(h+\lambda\,r_{n_1}\big)\sigma^x_{n_1}\sum_n\delta(t-n) ,
-\end{equation}
-where $\lambda$ is the imperfection strength. The coupling between qubits $n_1$ and $n_2$ is now $1/4+\lambda
-r_{n_1n_2}$ and the kick angle of qubit $n_1$ is $h+\lambda r_{n_1}$. The numbers $r_{n_1n_2}=r_{n_2n_1}$ ($n_1\neq
-n_2$) and $r_{n_1}$ are random and uniform in $[-1/2,1/2]$, and $r_{n_1n_1}=0$ because $(\sigma^z_{n_1})^2=1$ only
-adds a global phase. They are drawn once and kept the same for all $\lambda$, for both states, and for the forward and
-backward steps. The forward step is
-\begin{equation}\label{eq:Uimp}
-  U^\lambda = e^{-i\varepsilon\sum_{n_1,n_2}(\frac14+\lambda r_{n_1n_2})\sigma^z_{n_1}\sigma^z_{n_2}}
-  \prod_{n_1=1}^{N_q}e^{-i(h+\lambda r_{n_1})\sigma^x_{n_1}/2},
-\end{equation}
-and the backward step is made in the same way as \eref{eq:Ur}, with the sign of $h$ reversed and the torsion run for
-$2\pi-\varepsilon$:
-\begin{equation}\label{eq:Urimp}
-  U^\lambda_r = \prod_{n_1=1}^{N_q}e^{-i(-h+\lambda r_{n_1})\sigma^x_{n_1}/2}\;
-  e^{-i(2\pi-\varepsilon)\sum_{n_1,n_2}(\frac14+\lambda r_{n_1n_2})\sigma^z_{n_1}\sigma^z_{n_2}} .
-\end{equation}
-The errors $\lambda r_{n_1}$ in the kicks keep their sign, and the coupling errors $\lambda r_{n_1n_2}$ act for a time
-$2\pi-\varepsilon$ instead of $\varepsilon$, so $U^\lambda_rU^\lambda\neq1$ and $F(2t_r)<1$ for $\lambda\neq0$. The
-errors differ from qubit to qubit, so here too $w_S<1$. We record $F(t)$, $\langle J^a_\qb\rangle/j$ and $w_S$ for $0\le t\le2t_r$, $Q$ at
-$t=0,\ t_r,\ 2t_r$, and vary $\lambda$ at fixed $t_r$.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig5A}\\[0.5em]
+  \includegraphics[width=\textwidth]{figs/fig5B}
+  \caption{Husimi distribution $Q(\theta,\phi) = |\langle\theta,\phi|\psi(t)\rangle|^2$ of the $N_q = 20$ kicked spin chain ($J = 10$) at $t = 0$ (left), $t = 30$ (middle, reversal time $t_r = 30$), and $t = 60$ (right, $2t_r = 60$) with static imperfection $\eta = 0.02$ (uniform random offsets $\eta_{ij}$ and $\eta_i$ in $[-\eta/2, \eta/2]$ in both couplings and kicks, seed~$1$, unchanged after $t_r$), with kick angle $h = 1.7$ and torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$). Top row (A): chaotic-sea initial coherent state CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad). Bottom row (B): stable-island initial coherent state SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad). The distribution is evaluated on a $100 \times 200$ equal-area grid in $(\cos\theta,\phi)$ and shown on a common linear color scale from $0$ to $1$.}
+  \label{fig:5}
+\end{figure}
 
-\subsection{Parameters}\label{sec:params}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig6}
+  \caption{Expectation values $\langle J_x \rangle$ (top row: a, b) and $\langle J_z \rangle$ (bottom row: c, d) versus time $t$ for the $N_q = 20$ kicked spin chain ($J = 10$, kick angle $h = 1.7$, torsion strength $k = 3.0$, coupling $\varepsilon = k/N_q = 0.15$) under forward evolution up to $t_r = 30$ (dotted vertical line) and time reversal back to $2t_r = 60$, comparing the clean chain ($\eta = 0$, dashed lines) and static imperfection $\eta = 0.02$ (solid lines; uniform random offsets $\eta_{ij}$ and $\eta_i$ in $[-\eta/2, \eta/2]$ in both couplings and kicks, seed~$1$, unchanged after $t_r$). Left column (a, c): chaotic-sea initial coherent state CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red). Right column (b, d): stable-island initial coherent state SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue).}
+  \label{fig:6}
+\end{figure}
 
-\Tref{tab:params} lists the fixed values used in all results. Only three things are varied: the initial direction
-$(\theta_0,\phi_0)$ in the scan of \sref{sec:scan}, the rotation angle $\eta$ and the rotation axis ($x$, $y$ or $z$)
-in one figure, and the imperfection strength $\lambda$ in \sref{sec:imp}. All other quantities ($\Lambda$, $F(t)$,
-$F_{\rm late}$, $Q$, $w_S$, $t_E$, $\langle J^a_\qb\rangle$) are measured. At $h=\num{Hval}$ and $k=\num{Kval}$ the
-chaotic sea covers a fraction $\num{ChaoticFraction}$ of the sphere, and most islands are smaller than the area
-$4\pi/(2j+1)$ of a coherent state of spin $j=\num{Jval}$.
+\clearpage
 
-\begin{table}[!ht]
-\caption{\label{tab:params}Fixed parameters.}
-\begin{indented}
-\item[]\begin{tabular}{@{}ll}
-\br
-quantity & value\\
-\mr
-kick angle & $h=\num{Hval}$\\
-torsion strength & $k=\num{Kval}$\\
-number of qubits & $N_q=\num{NqVal}$ ($j=N_q/2=\num{Jval}$, $\varepsilon=k/N_q=\num{EpsVal}$)\\
-coupling & $1/4$\\
-Lyapunov exponent & $N_\Lambda=\num{Nlyap}$ kicks\\
-scan & $\num{NthetaScan}\times\num{NphiScan}$ directions, $t_{\rm scan}=\num{Tscan}$\\
-selection & $\Lambda<\num{LamRegular}$ (island), $\Lambda>\num{LamChaotic}$ (sea)\\
-reversal time & $t_r=\num{Tr}$\\
-rotation & qubit 1, $y$ axis, $\eta=\pi$\\
-imperfection & $\lambda=\num{DeltaA},\ \num{DeltaB},\ \num{DeltaC}$, one set of $r_{n_1n_2}$, $r_{n_1}$\\
-\br
-\end{tabular}
-\end{indented}
-\end{table}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figs/fig7}
+  \caption{Echo fidelity $F(2t_r) = |\langle\psi(0)|\psi(2t_r)\rangle|^2$ versus static imperfection amplitude $\eta$ (logarithmic horizontal axis) for the $N_q = 20$ kicked spin chain ($J = 10$) with kick angle $h = 1.7$, torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$), and reversal time $t_r = 30$ ($2t_r = 60$). Static imperfection consists of uniform random offsets $\eta_{ij}$ and $\eta_i$ in $[-\eta/2, \eta/2]$ added to both the two-qubit $z$--$z$ couplings and the single-qubit $x$-kick angles, drawn once with seed~$1$ and kept unchanged after $t_r$, evaluated at $21$ logarithmically spaced values of $\eta$ from $10^{-4}$ to $1$. Initial states are the two spin coherent product states of figure~\ref{fig:1}: chaotic sea, CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red diamonds) and stable island, SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue circles).}
+  \label{fig:7}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig8}
+  \caption{Fidelity $F(t) = |\langle\psi(0)|\psi(t)\rangle|^2$ versus time $t$ for the clean $N_q = 20$ kicked spin chain ($J = 10$, $\eta = 0$) under forward evolution up to the reversal time $t_r = 30$ (dashed vertical line), a single-qubit butterfly rotation $\exp(-i\zeta J_1^x)$ about the $x$-axis on qubit~$1$ at $t_r$ with angle $\zeta = \pi/4$ (solid, circles), $\pi/2$ (dashed, squares), and $3\pi/4$ (dotted, triangles), followed by time reversal back to $2t_r = 60$. System parameters match figure~\ref{fig:1}: kick angle $h = 1.7$ and torsion strength $k = 3.0$ (coupling $\varepsilon = k/N_q = 0.15$). Initial states are spin coherent product states centered at the two representative points of figure~\ref{fig:1}: (a) chaotic sea, CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red shades; $F(60) = 0.873, 0.567, 0.260$ for $\zeta = \pi/4, \pi/2, 3\pi/4$) and (b) stable island, SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue shades; $F(60) = 0.883, 0.599, 0.315$ for $\zeta = \pi/4, \pi/2, 3\pi/4$).}
+  \label{fig:8}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig9}
+  \caption{Butterfly-echo response at $t = 2t_r = 60$ versus single-qubit rotation angle $\zeta \in [0,\pi]$ for the clean $N_q = 20$ kicked spin chain ($J = 10$, $\eta = 0$, kick angle $h = 1.7$, torsion strength $k = 3.0$, coupling $\varepsilon = k/N_q = 0.15$, reversal time $t_r = 30$). After $t_r$ forward kicks, qubit~$1$ is rotated about the $x$-axis by $\exp(-i\zeta J_1^x)$, followed by $t_r$ time-reversed kicks, evaluated at $41$ uniformly spaced angles from $\zeta = 0$ to $\pi$. (a) Echo fidelity $F(2t_r) = |\langle\psi(0)|\psi(2t_r)\rangle|^2$. (b) Sum of total spin expectation values $\langle J_x + J_y + J_z \rangle$ at $t = 2t_r$. Initial states are the two spin coherent product states of figure~\ref{fig:1}: chaotic sea, CS ($\theta_0 = 1.928$~rad, $\phi_0 = 11\pi/20 \approx 1.728$~rad; red diamonds) and stable island, SI ($\theta_0 = 0.988$~rad, $\phi_0 = \pi/4 \approx 0.785$~rad; blue circles).}
+  \label{fig:9}
+\end{figure}
 
 \end{document}
